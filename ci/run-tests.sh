@@ -2,4 +2,5 @@
 # Written by `ingol init --test-command`. A failing command fails the step. This file
 # changes through a pull request that needs approval.
 set -eu
+python -m pip install --quiet pytest
 python -m pytest
