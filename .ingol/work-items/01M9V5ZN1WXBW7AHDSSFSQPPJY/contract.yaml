@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9V5ZN1WXBW7AHDSSFSQPPJY
+objective: "Run pytest in CI with a smoke test"
+lane: controlled
+affected_surfaces:
+  - "ci/run-tests.sh"
+  - "tests/test_smoke.py"
+  - ".ingol/work-items/01M9V5ZN1WXBW7AHDSSFSQPPJY/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
