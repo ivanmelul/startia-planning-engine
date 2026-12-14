@@ -1,0 +1,14 @@
+schema_version: "1"
+id: 01M9V6EAK04WKNBRARG4JEPMWY
+objective: "Add proposal, architecture with engine contract and pilot criteria"
+lane: controlled
+affected_surfaces:
+  - "STATUS.md"
+  - "docs/architecture/ARCHITECTURE.md"
+  - "docs/architecture/engine-contract.md"
+  - "docs/piloto-ingol.md"
+  - "docs/propuesta.md"
+  - ".ingol/work-items/01M9V6EAK04WKNBRARG4JEPMWY/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
