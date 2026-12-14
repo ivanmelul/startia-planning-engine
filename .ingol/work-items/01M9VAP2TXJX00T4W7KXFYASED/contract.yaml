@@ -1,0 +1,10 @@
+schema_version: "1"
+id: 01M9VAP2TXJX00T4W7KXFYASED
+objective: "List the owner decisions in STATUS"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - ".ingol/work-items/01M9VAP2TXJX00T4W7KXFYASED/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
