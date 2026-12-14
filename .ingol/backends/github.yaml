@@ -2,7 +2,7 @@ schema_version: "1"
 backend: github
 enforcement: advisory
 target_repository: ivanmelul/startia-planning-engine
-target_visibility: private
+target_visibility: public
 protected_branch: main
 required_check: ingol-bootstrap / bootstrap
 hosting_gate: github-pro-private-protection-available-pending-live-verification
