@@ -4,31 +4,39 @@ La arquitectura que comparten todos los que trabajan en este proyecto. Se escrib
 
 ## Para qué
 
-Sin completar. Qué resuelve, en dos líneas, y el enlace a la propuesta aprobada.
+Planificar la semana de las líneas decoradoras con un motor **reemplazable**, y medirlo con un evaluador que no depende de él. Propuesta: `docs/propuesta.md` (sin aprobar todavía).
 
 ## Piezas y cómo se hablan
 
-Sin completar. Cada pieza en una línea y, entre ellas, qué se pasan y por dónde.
+- **Contrato** (`src/planning/contract`): el modelo de datos y la interfaz del motor. Es la frontera; ninguna otra pieza se conoce entre sí.
+- **Motores** (`src/planning/engines/*`): cada uno implementa el contrato. Primero `greedy` (el de la demo), después `cpsat`.
+- **Evaluador** (`src/planning/evaluation`): recibe problema y plan, calcula indicadores y valida restricciones duras. No importa ningún motor.
+- **Datos sintéticos** (`src/planning/synthetic`): genera problemas con semilla fija.
+- **Interfaz** (`src/planning/ui`): muestra un plan; llama al motor solo por el contrato.
+
+Se pasan estructuras de datos del contrato, en memoria. Sin red ni archivos compartidos.
 
 ## Tecnología
 
-Sin completar. Lenguajes, marcos y servicios, con el porqué de cada uno si no es obvio.
+Python y pytest. Motores y evaluador son funciones puras y deterministas: misma entrada, mismo plan. `ortools` entra solo con el motor `cpsat`.
 
 ## Datos compartidos
 
-Sin completar. Qué datos usa más de una pieza, dónde se guardan y quién puede cambiarlos.
+Solo los tipos del contrato. Cambiarlos es un cambio crítico: lo ven todas las piezas. Detalle completo en `docs/architecture/engine-contract.md`.
 
 ## Accesos y secretos
 
-Sin completar. Quién entra y cómo; dónde viven las claves (nunca en este repositorio).
+Sin accesos ni secretos en el producto. En CI: `INGOL_TRUSTED_READ_TOKEN`, nunca en el repositorio.
 
 ## Conexiones con los sistemas que la empresa ya tiene
 
-Sin completar. Cada sistema existente con el que se habla, en qué sentido y con qué permiso.
+Ninguna. Fuera de alcance de esta etapa.
 
 ## Límites
 
-Sin completar. Lo que el sistema no hace, cuánto tiene que aguantar y lo que queda afuera a propósito.
+- Una semana por vez; sin reglas nuevas de negocio ni datos reales.
+- El motor de referencia conserva las debilidades conocidas del greedy a propósito (línea base honesta).
+- El tiempo de cálculo debe caber en el tope del CI (15 minutos por corrida) incluso con `cpsat`.
 
 ## Cómo cambia
 
