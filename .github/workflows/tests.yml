@@ -1,0 +1,36 @@
+# The project's own tests, in the closed form INGOL's checker holds for a
+# project's workflows (WI-029): pull_request alone, a GitHub-hosted runner from
+# the closed list, contents: read, a pinned checkout and one step.
+#
+# This file is the same in every project and is frozen: a pull request cannot
+# add, change or remove a workflow, so nothing here is meant to be edited. What
+# the tests ARE lives in ci/run-tests.sh, which a normal pull request can change.
+# Until the project's first work item replaces that script, the step fails on
+# purpose, saying so.
+#
+# Limit: the runner is ubuntu-latest. A project that needs Windows or macOS has
+# to change runs-on by hand on main (the checker refuses it in a pull request).
+# The same goes for timeout-minutes (15): a suite that needs longer changes it by
+# hand on main.
+name: tests
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Run the project's tests
+        run: sh ci/run-tests.sh

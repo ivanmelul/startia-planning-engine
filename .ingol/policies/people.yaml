@@ -1,0 +1,11 @@
+schema_version: "1"
+people:
+  - login: ivanmelul
+    names:
+      - "Ivan Melul"
+  - login: ivomelul
+    names:
+      - "Ivan Melul (aprobador)"
+  - login: diegomondrik
+    names:
+      - "Carlos Diego Mondrik"

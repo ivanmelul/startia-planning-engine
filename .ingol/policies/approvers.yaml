@@ -1,0 +1,18 @@
+schema_version: "1"
+approvers:
+  owner_approval:
+    - ivanmelul
+    - ivomelul
+    - diegomondrik
+  independent_review:
+    - ivanmelul
+    - ivomelul
+    - diegomondrik
+  checker_workflow_review:
+    - ivanmelul
+    - ivomelul
+    - diegomondrik
+  security_review:
+    - ivanmelul
+    - ivomelul
+    - diegomondrik

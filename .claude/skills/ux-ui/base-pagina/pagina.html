@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brújula · Informe vivo del producto</title>
+<meta name="description" content="Página de ejemplo del esqueleto de partida de la habilidad ux-ui: menú lateral, vistas, camino interactivo y tema claro u oscuro.">
+<style>
+/* ==========================================================================
+   1. TOKENS: lo único que se cambia para darle a la página otra identidad.
+   Paleta con nombre (seis colores), tres roles tipográficos y una escala fija.
+   ========================================================================== */
+:root{
+  color-scheme: light;
+  /* paleta */
+  --papel:     #f3f5f7;   /* fondo: neutro frío, no blanco puro */
+  --superficie:#ffffff;
+  --tinta:     #132033;   /* texto y marca */
+  --niebla:    #5b6678;   /* texto secundario */
+  --linea:     #d9dfe7;
+  --petroleo:  #0a6b76;   /* acento: lo actual, lo que se toca */
+  --petroleo-suave:#dcedee;
+  --pino:      #2a7449;   /* estado: hecho */
+  --pino-suave:#e0f0e6;
+  --ladrillo:  #ad3b35;   /* estado: en riesgo */
+  --ladrillo-suave:#f6e2e0;
+  /* tipografía: rótulos, texto y cifras (todas del sistema, sin descargar nada) */
+  --f-titulo: "Bahnschrift", "DIN Alternate", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --f-texto:  "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --f-cifra:  "Cascadia Mono", "SF Mono", ui-monospace, Consolas, monospace;
+  /* escala: 12 · 14 · 16 · 20 · 26 · 36 · 48 */
+  --t-1:.75rem; --t-2:.875rem; --t-3:1rem; --t-4:1.25rem; --t-5:1.625rem; --t-6:2.25rem; --t-7:3rem;
+  /* forma */
+  --r-chico: 6px; --r-grande: 14px;
+  --sombra: 0 1px 2px rgb(19 32 51 / .06), 0 8px 24px -12px rgb(19 32 51 / .18);
+  --menu: 272px;
+  --gutter: clamp(16px, 4vw, 48px);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --papel:#0d141e; --superficie:#141e2b; --tinta:#e4eaf2; --niebla:#97a4b7; --linea:#243246;
+  --petroleo:#4cbfc8; --petroleo-suave:#123238; --pino:#6cc58f; --pino-suave:#14301f;
+  --ladrillo:#ee8a84; --ladrillo-suave:#3a1b19;
+  --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 28px -14px rgb(0 0 0 / .6);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --papel:#0d141e; --superficie:#141e2b; --tinta:#e4eaf2; --niebla:#97a4b7; --linea:#243246;
+    --petroleo:#4cbfc8; --petroleo-suave:#123238; --pino:#6cc58f; --pino-suave:#14301f;
+    --ladrillo:#ee8a84; --ladrillo-suave:#3a1b19;
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 28px -14px rgb(0 0 0 / .6);
+  }
+}
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 var(--t-3)/1.6 var(--f-texto);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{font-family:var(--f-titulo);font-weight:600;line-height:1.15;margin:0;letter-spacing:-.005em;font-stretch:condensed}
+h1{font-size:clamp(var(--t-6),5vw,var(--t-7))}
+h2{font-size:var(--t-5)}
+h3{font-size:var(--t-4)}
+p{margin:0}
+a{color:var(--petroleo);text-underline-offset:3px}
+a[target="_blank"]::after{content:"\2197";display:inline-block;margin-left:.2em;font-size:.85em;text-decoration:none}
+:focus-visible{outline:2px solid var(--petroleo);outline-offset:3px;border-radius:4px}
+.cifra{font-family:var(--f-cifra);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--tinta);color:var(--papel);padding:8px 12px;border-radius:var(--r-chico);z-index:10}
+.saltar:focus{top:12px}
+
+/* ==========================================================================
+   3. ESTRUCTURA: menú lateral fijo + contenido; en teléfono el menú va arriba.
+   ========================================================================== */
+.marco{display:grid;grid-template-columns:var(--menu) minmax(0,1fr);min-height:100vh}
+.menu{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 20px 24px;
+  border-right:1px solid var(--linea);background:var(--superficie);display:flex;flex-direction:column;gap:24px}
+.marca{display:flex;align-items:center;gap:12px;color:var(--tinta);text-decoration:none}
+.marca svg{width:38px;height:38px;flex:none}
+.marca b{display:block;font:600 var(--t-4)/1 var(--f-titulo);letter-spacing:.14em;text-transform:uppercase}
+.marca small{display:block;color:var(--niebla);font-size:var(--t-1);margin-top:4px;letter-spacing:.02em}
+.grupos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.grupo>a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-chico);
+  color:var(--tinta);text-decoration:none;font-weight:600;font-size:var(--t-2)}
+.grupo>a .num{font:500 var(--t-1)/1 var(--f-cifra);color:var(--niebla);width:1.6em}
+.grupo>a:hover{background:var(--papel)}
+.grupo>a[aria-current="page"]{background:var(--tinta);color:var(--papel)}
+.grupo>a[aria-current="page"] .num{color:var(--petroleo)}
+.secciones{list-style:none;margin:4px 0 6px 23px;padding:0 0 0 12px;border-left:1px solid var(--linea);display:none}
+.grupo.abierto .secciones{display:block}
+html:not(.js) .secciones{display:block}
+.secciones a{display:block;padding:5px 8px;color:var(--niebla);text-decoration:none;font-size:var(--t-2);border-radius:4px;position:relative}
+.secciones a:hover{color:var(--tinta)}
+.secciones a[aria-current="true"]{color:var(--petroleo);font-weight:600}
+.secciones a[aria-current="true"]::before{content:"";position:absolute;left:-13px;top:6px;bottom:6px;width:2px;background:var(--petroleo)}
+html:not(.js) .tema{display:none}
+.menu-pie{margin-top:auto;display:flex;flex-direction:column;gap:12px;font-size:var(--t-1);color:var(--niebla)}
+.tema{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:600 var(--t-2)/1 var(--f-texto);
+  color:var(--tinta);background:transparent;border:1px solid var(--linea);border-radius:999px;padding:8px 14px;cursor:pointer}
+.tema:hover{border-color:var(--niebla)}
+.tema svg{width:16px;height:16px}
+
+.contenido{min-width:0;padding:0 var(--gutter) 96px}
+.vista{max-width:1040px;margin:0 auto}
+.js .vista{display:none}
+.js .vista.activa{display:block}
+
+/* ==========================================================================
+   4. PIEZAS
+   ========================================================================== */
+/* encabezado de vista con un detalle propio: la cuadrícula de plano técnico */
+.portada{position:relative;padding:56px 0 24px;margin-bottom:8px;isolation:isolate}
+.portada::before{content:"";position:absolute;inset:0 calc(-1 * var(--gutter));z-index:-1;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:32px 32px;opacity:.55;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 92%);mask-image:linear-gradient(180deg,#000 0,transparent 92%)}
+.antetitulo{font:600 var(--t-1)/1 var(--f-cifra);letter-spacing:.12em;text-transform:uppercase;color:var(--petroleo);margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bajada{font-size:var(--t-4);line-height:1.5;color:var(--niebla);max-width:62ch;margin-top:18px}
+.bajada strong{color:var(--tinta);font-weight:600}
+
+.seccion{padding:32px 0 8px;scroll-margin-top:16px}
+.seccion>header{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.seccion>header p{color:var(--niebla);max-width:68ch}
+
+.rejilla{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tarjeta{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r-grande);padding:20px 22px;box-shadow:var(--sombra)}
+.tarjeta h3{margin-bottom:8px}
+.tarjeta p{color:var(--niebla);font-size:var(--t-2)}
+
+/* para qué sirve la página; «Se pide» va acá sólo si el documento pide algo */
+.clave{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;margin-top:28px;
+  padding:18px 22px;border-left:4px solid var(--petroleo);background:var(--petroleo-suave);border-radius:0 var(--r-chico) var(--r-chico) 0;max-width:760px}
+.clave .rotulo{font:600 var(--t-1)/1.6 var(--f-cifra);letter-spacing:.1em;text-transform:uppercase;color:var(--petroleo)}
+.clave p{font-size:var(--t-3)}
+
+/* cifras */
+.cifras{display:grid;gap:1px;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--linea);
+  border:1px solid var(--linea);border-radius:var(--r-grande);overflow:hidden}
+.dato{background:var(--superficie);padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.dato .valor{font:500 var(--t-6)/1 var(--f-cifra);letter-spacing:-.02em}
+.dato .valor small{font-size:var(--t-3);color:var(--niebla);margin-left:4px;letter-spacing:0}
+.dato .que{font-size:var(--t-2);color:var(--niebla)}
+
+/* pastilla de estado: forma + palabra, nunca sólo color */
+.estado{display:inline-flex;align-items:center;gap:7px;font:600 var(--t-1)/1 var(--f-texto);letter-spacing:.02em;
+  padding:5px 10px 5px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;align-self:flex-start}
+.estado::before{content:"";width:10px;height:10px;flex:none;border-radius:50%}
+.estado--hecho{color:var(--pino);background:var(--pino-suave)}
+.estado--hecho::before{background:currentColor}
+.estado--curso{color:var(--petroleo);background:var(--petroleo-suave)}
+.estado--curso::before{background:conic-gradient(currentColor 0 50%,transparent 0);box-shadow:inset 0 0 0 1.5px currentColor}
+.estado--proximo{color:var(--niebla);background:transparent}
+.estado--proximo::before{box-shadow:inset 0 0 0 1.5px currentColor}
+.estado--riesgo{color:var(--ladrillo);background:var(--ladrillo-suave)}
+.estado--decision{color:var(--tinta);background:transparent}
+.estado--decision::before{border-radius:1px;transform:rotate(45deg) scale(.8);box-shadow:inset 0 0 0 2px currentColor}
+.estado--despues{color:var(--niebla);background:transparent;border-style:dashed}
+.estado--despues::before{border:1.5px dashed currentColor}
+.estado--riesgo::before{border-radius:1px;transform:rotate(45deg) scale(.85);background:currentColor}
+
+/* ==========================================================================
+   5. EL CAMINO: etapas en orden, cada una con su estado (reutilizable).
+   Sin escala de tiempo y sin fechas: el avance se lee por el estado de cada
+   etapa y por el marcador «estamos acá». Una fecha entra sólo si el dueño o
+   una fuente fechada la da. Sin JavaScript se ve igual; con él, se elige una
+   etapa y se ve su detalle.
+   ========================================================================== */
+.camino{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r-grande);
+  padding:22px 22px 22px;box-shadow:var(--sombra)}
+.paradas{--n:6;list-style:none;margin:0;padding:34px 0 0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start}
+.parada{position:relative;display:flex;flex-direction:column;align-items:center}
+/* el tramo hacia la etapa siguiente: lleno lo recorrido, punteado lo que falta */
+.parada:not(:last-child)::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:3px;z-index:0;
+  background:repeating-linear-gradient(90deg,var(--linea) 0 6px,transparent 6px 11px)}
+.parada--hecho:not(:last-child)::after{background:var(--pino)}
+.parada-boton{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;
+  padding:0 6px 10px;background:none;border:0;border-radius:var(--r-chico);color:var(--tinta);font:inherit;text-align:center;cursor:pointer}
+.marca-estado{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--superficie)}
+.marca-estado::before{content:"";width:24px;height:24px;border-radius:50%;box-sizing:border-box}
+.parada--hecho .marca-estado::before{background:var(--pino);box-shadow:inset 0 0 0 7px var(--pino),inset 0 0 0 12px var(--superficie)}
+.parada--curso .marca-estado::before{background:conic-gradient(var(--petroleo) 0 50%,var(--superficie) 0);border:3px solid var(--petroleo);
+  box-shadow:0 0 0 5px var(--petroleo-suave)}
+.parada--siguiente .marca-estado::before{border:3px solid var(--niebla)}
+.parada--decision .marca-estado::before{width:18px;height:18px;border-radius:2px;transform:rotate(45deg);border:3px solid var(--tinta);background:var(--superficie)}
+.parada--despues .marca-estado::before{border:2px dashed var(--niebla)}
+.parada-estado{font:600 var(--t-1)/1.2 var(--f-cifra);letter-spacing:.08em;text-transform:uppercase;color:var(--niebla)}
+.parada--hecho .parada-estado{color:var(--pino)}
+.parada--curso .parada-estado{color:var(--petroleo)}
+.parada-nombre{font-weight:600;font-size:var(--t-2);line-height:1.3}
+.parada--despues .parada-nombre{color:var(--niebla)}
+.parada-boton:hover .parada-nombre{text-decoration:underline;text-underline-offset:3px}
+.parada-boton[aria-pressed="true"]{background:var(--petroleo-suave)}
+.parada-boton[aria-pressed="true"] .parada-nombre{color:var(--petroleo)}
+.aqui{position:absolute;top:-30px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;
+  font:700 var(--t-1)/1 var(--f-cifra);letter-spacing:.08em;text-transform:uppercase;color:var(--papel);background:var(--petroleo);
+  padding:4px 8px;border-radius:4px}
+.aqui::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.camino-detalle{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px;
+  padding-top:20px;border-top:1px solid var(--linea)}
+.camino-detalle h3{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.camino-detalle dt{font:600 var(--t-1)/1.4 var(--f-cifra);letter-spacing:.08em;text-transform:uppercase;color:var(--niebla);margin-bottom:4px}
+.camino-detalle dd{margin:0;font-size:var(--t-2)}
+.detalle{display:none}
+html:not(.js) .detalle{display:block}
+.detalle{padding:4px 6px 10px;font-size:var(--t-2);color:var(--niebla);text-align:left}
+.detalle dl{display:grid;gap:6px;margin:0}
+.detalle dt{font-weight:600;color:var(--tinta)}
+.detalle dd{margin:0}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:16px}
+
+/* gráfico de columnas a escala, con eje y rótulos */
+.columnas{--max:125;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;background:var(--superficie);
+  border:1px solid var(--linea);border-radius:var(--r-grande);padding:22px 22px 18px;box-shadow:var(--sombra)}
+.columnas figcaption{grid-column:1/-1;margin-bottom:18px}
+.columnas figcaption b{display:block;font:600 var(--t-4)/1.2 var(--f-titulo);font-stretch:condensed}
+.columnas figcaption span{color:var(--niebla);font-size:var(--t-2)}
+.eje-y{position:relative;height:220px;min-width:2.2em;font:500 var(--t-1)/1 var(--f-cifra);color:var(--niebla)}
+.eje-y span{position:absolute;right:0;bottom:calc(var(--v) / var(--max) * 100%);transform:translateY(50%)}
+.area{position:relative;height:220px;display:grid;grid-template-columns:repeat(6,minmax(0,84px));justify-content:space-around;gap:clamp(8px,2vw,24px);align-items:end;padding:0 4px;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px);background-size:100% 20%;background-position:0 0;border-bottom:1.5px solid var(--tinta)}
+.col{height:calc(var(--v) / var(--max) * 100%);background:var(--petroleo);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.col span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:2px 5px;border-radius:4px;background:var(--superficie);z-index:2;font:600 var(--t-1)/1 var(--f-cifra);white-space:nowrap}
+.meta-linea{position:absolute;left:0;right:0;bottom:calc(var(--v) / var(--max) * 100%);border-top:2px dashed var(--tinta);z-index:1;pointer-events:none}
+.meta-linea span{position:absolute;left:4px;bottom:4px;font:700 var(--t-1)/1 var(--f-cifra);background:var(--superficie);padding:2px 6px;border-radius:4px}
+.eje-x{grid-column:2;display:grid;grid-template-columns:repeat(6,minmax(0,84px));justify-content:space-around;gap:clamp(8px,2vw,24px);padding:8px 4px 0;font:500 var(--t-1)/1.2 var(--f-cifra);color:var(--niebla);text-align:center}
+
+/* fuentes */
+.fuentes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--linea)}
+.fuentes li{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)}
+.fuentes .cifra{color:var(--niebla);font-size:var(--t-2)}
+.fuentes p{color:var(--niebla);font-size:var(--t-2)}
+.pie{margin-top:64px;padding-top:20px;border-top:1px solid var(--linea);color:var(--niebla);font-size:var(--t-1);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* ==========================================================================
+   6. MOVIMIENTO: una sola animación (las etapas del camino aparecen en orden
+   al entrar a la vista). Nada se mueve si la persona pidió menos movimiento.
+   ========================================================================== */
+@keyframes aparecer{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.js .vista.activa .marca-estado{animation:aparecer .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--orden,0) * 110ms + 120ms)}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .js .vista.activa .marca-estado{animation:none}
+}
+
+/* ==========================================================================
+   7. ANCHOS: tableta y teléfono. A 390 px nada se desplaza hacia el costado.
+   ========================================================================== */
+@media (max-width: 1100px){
+  .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root{--menu:236px}
+}
+@media (max-width: 860px){
+  html{scroll-padding-top:128px}
+  .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .marco{grid-template-columns:minmax(0,1fr)}
+  .menu{position:sticky;top:0;z-index:5;height:auto;padding:12px var(--gutter);gap:10px;border-right:0;border-bottom:1px solid var(--linea);
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .marca svg{width:30px;height:30px}
+  .marca small{display:none}
+  .grupos{order:3;flex-basis:100%;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .grupo>a{padding:7px 12px;border:1px solid var(--linea);border-radius:999px}
+  .grupo>a .num{display:none}
+  .secciones,.grupo.abierto .secciones,html:not(.js) .secciones{display:none}
+  .menu-pie{margin:0;order:2}
+  .menu-pie .nota{display:none}
+  .tema{padding:7px 12px}
+  .portada{padding:32px 0 24px}
+  .bajada{font-size:var(--t-3)}
+  .camino{padding:16px}
+  .paradas{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
+  .parada{align-items:stretch}
+  .parada:not(:last-child)::after{top:24px;left:17px;width:3px;height:calc(100% - 12px);
+    background:repeating-linear-gradient(180deg,var(--linea) 0 6px,transparent 6px 11px)}
+  .parada--hecho:not(:last-child)::after{background:var(--pino)}
+  .parada-boton{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;padding:6px;text-align:left;align-items:start}
+  .marca-estado{grid-row:1/3}
+  .aqui{position:static;transform:none;align-self:flex-start;margin:6px 0 2px 42px}
+  .aqui::after{display:none}
+  .detalle{padding-left:42px}
+  .clave{grid-template-columns:minmax(0,1fr)}
+}
+
+@media (max-width: 480px){
+  .cifras{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ==========================================================================
+   8. IMPRESIÓN: todas las vistas, sin menú.
+   ========================================================================== */
+@media print{
+  .menu,.saltar{display:none}
+  .marco{display:block}
+  .js .vista{display:block}
+  .js .detalle{display:block}
+  .camino-detalle{display:none}
+  .tarjeta,.camino,.columnas{box-shadow:none}
+  .js .vista.activa .marca-estado{animation:none}
+  a[target="_blank"]::after{content:" (" attr(href) ")";font-size:.8em}
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="marco">
+
+  <!-- MENÚ LATERAL: un grupo por vista; dentro, las secciones de esa vista -->
+  <nav class="menu" aria-label="Contenido de la página">
+    <a class="marca" href="#resumen">
+      <!-- La marca de la casa: un SVG incrustado que toma el color del texto -->
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="20" cy="20" r="17"/>
+        <path d="M20 7v4M20 29v4M7 20h4M29 20h4" stroke-linecap="round"/>
+        <path d="M24.5 15.5 17 17l-1.5 7.5L23 23z" fill="currentColor" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Brújula</b><small>Informe vivo · octubre de 2026</small></span>
+    </a>
+    <ul class="grupos">
+      <li class="grupo"><a href="#resumen" data-vista="resumen"><span class="num">01</span>Resumen</a>
+        <ul class="secciones">
+          <li><a href="#que-es">Qué es y para qué sirve</a></li>
+          <li><a href="#en-una-mirada">En una mirada</a></li>
+        </ul>
+      </li>
+      <li class="grupo"><a href="#camino" data-vista="camino"><span class="num">02</span>El camino</a>
+        <ul class="secciones">
+          <li><a href="#etapas">Etapas y estado</a></li>
+          <li><a href="#proxima-entrega">Detalle de la etapa</a></li>
+        </ul>
+      </li>
+      <li class="grupo"><a href="#numeros" data-vista="numeros"><span class="num">03</span>Números</a>
+        <ul class="secciones">
+          <li><a href="#uso-semanal">Uso por semana</a></li>
+          <li><a href="#fuentes">Fuentes</a></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="menu-pie">
+      <button class="tema" type="button" aria-label="Cambiar a tema oscuro">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z"/></svg>
+        <span>Tema</span>
+      </button>
+      <p class="nota">Página de ejemplo: los datos son inventados para mostrar cada pieza.</p>
+    </div>
+  </nav>
+
+  <main class="contenido" id="contenido">
+
+    <!-- VISTA 1 -->
+    <section class="vista" id="resumen" aria-labelledby="t-resumen">
+      <header class="portada" id="que-es">
+        <p class="antetitulo"><span>Informe vivo</span><span aria-hidden="true">·</span><span>Datos de ejemplo</span></p>
+        <h1 id="t-resumen">Turnos médicos sin llamadas ni planillas</h1>
+        <p class="bajada"><strong>Brújula</strong> es el sistema con que los consultorios de la red dan y reprograman turnos desde el teléfono. Sirve para que un paciente consiga turno en minutos y para que la recepción deje de atender el teléfono todo el día.</p>
+        <div class="clave">
+          <span class="rotulo">Para qué sirve</span>
+          <p>Para saber en qué etapa está Brújula, qué ya funciona y qué viene después. Esta página informa: no pide ninguna decisión.</p>
+        </div>
+      </header>
+
+      <section class="seccion" id="en-una-mirada" aria-labelledby="t-mirada">
+        <header>
+          <h2 id="t-mirada">En una mirada</h2>
+          <p>Dónde está el trabajo hoy y qué lo puede demorar.</p>
+        </header>
+        <div class="cifras">
+          <div class="dato"><span class="estado estado--hecho">Hecho</span><span class="valor cifra">2<small>de 5</small></span><span class="que">etapas terminadas y en uso</span></div>
+          <div class="dato"><span class="estado estado--curso">En marcha</span><span class="valor cifra">3<small>consultorios</small></span><span class="que">usan Brújula en la prueba</span></div>
+          <div class="dato"><span class="estado estado--proximo">Siguiente</span><span class="valor cifra">12<small>consultorios</small></span><span class="que">conectados a sus agendas en la etapa que sigue</span></div>
+          <div class="dato"><span class="estado estado--riesgo">En riesgo</span><span class="valor cifra">1</span><span class="que">la conexión con la agenda de dos consultorios todavía falla</span></div>
+        </div>
+        <div class="rejilla" style="margin-top:16px">
+          <article class="tarjeta"><h3>Para el paciente</h3><p>Ve los turnos libres de su médico y elige uno; el cambio o la cancelación son un toque.</p></article>
+          <article class="tarjeta"><h3>Para la recepción</h3><p>La agenda del día se arma sola y los huecos por cancelación se ofrecen a la lista de espera.</p></article>
+          <article class="tarjeta"><h3>Para la dirección</h3><p>Un tablero con turnos dados, ausencias y tiempo de espera, consultorio por consultorio.</p></article>
+        </div>
+      </section>
+    </section>
+
+    <!-- VISTA 2 -->
+    <section class="vista" id="camino" aria-labelledby="t-camino">
+      <header class="portada">
+        <p class="antetitulo"><span>02</span><span aria-hidden="true">·</span><span>El camino</span></p>
+        <h1 id="t-camino">De la agenda en línea a toda la red</h1>
+        <p class="bajada">Seis etapas en el orden en que se hacen, cada una con su estado. Elegí una para ver qué entrega y cómo sabremos que está terminada.</p>
+      </header>
+
+      <section class="seccion" id="etapas" aria-labelledby="t-etapas">
+        <header><h2 id="t-etapas">Etapas y estado</h2></header>
+        <figure class="camino" aria-labelledby="t-etapas" style="margin:0">
+          <ol class="paradas">
+            <li class="parada parada--hecho" style="--orden:0">
+              <button class="parada-boton" type="button" aria-pressed="false" data-etapa="e1"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">Hecho</span><span class="parada-nombre">Agenda en línea</span></button>
+              <div class="detalle" id="e1" data-estado="hecho" data-titulo="Agenda en línea">
+                <dl><div><dt>Qué entrega</dt><dd>Los pacientes ven los turnos libres y reservan desde el teléfono.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>Un consultorio dio turnos sólo por Brújula durante dos semanas.</dd></div>
+                <div><dt>Dónde está</dt><dd>Terminada y en uso.</dd></div></dl>
+              </div>
+            </li>
+            <li class="parada parada--hecho" style="--orden:1">
+              <button class="parada-boton" type="button" aria-pressed="false" data-etapa="e2"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">Hecho</span><span class="parada-nombre">Recordatorios y cambios</span></button>
+              <div class="detalle" id="e2" data-estado="hecho" data-titulo="Recordatorios y cambios">
+                <dl><div><dt>Qué entrega</dt><dd>Aviso un día antes; el paciente confirma, cambia o cancela con un toque.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>Las ausencias bajan en los consultorios de la prueba.</dd></div>
+                <div><dt>Dónde está</dt><dd>Terminada y en uso.</dd></div></dl>
+              </div>
+            </li>
+            <li class="parada parada--curso" style="--orden:2">
+              <span class="aqui">Estamos acá</span>
+              <button class="parada-boton" type="button" aria-pressed="true" data-etapa="e3"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">En marcha</span><span class="parada-nombre">Prueba en tres consultorios</span></button>
+              <div class="detalle" id="e3" data-estado="curso" data-titulo="Prueba en tres consultorios">
+                <dl><div><dt>Qué entrega</dt><dd>Tres consultorios usan Brújula para todos sus turnos, con la recepción como respaldo.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>Cien turnos por semana sin llamadas, cuatro semanas seguidas.</dd></div>
+                <div><dt>Dónde está</dt><dd>Lleva dos semanas por encima de la meta.</dd></div></dl>
+              </div>
+            </li>
+            <li class="parada parada--siguiente" style="--orden:3">
+              <button class="parada-boton" type="button" aria-pressed="false" data-etapa="e4"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">Siguiente</span><span class="parada-nombre">Conexión con agendas</span></button>
+              <div class="detalle" id="e4" data-estado="siguiente" data-titulo="Conexión con agendas">
+                <dl><div><dt>Qué entrega</dt><dd>Brújula lee y escribe en la agenda que cada consultorio ya usa.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>Los doce consultorios sincronizan sin cargar nada dos veces.</dd></div>
+                <div><dt>Qué la puede demorar</dt><dd>Dos agendas no aceptan cambios desde afuera; se está probando otra forma de conectarlas.</dd></div></dl>
+              </div>
+            </li>
+            <li class="parada parada--decision" style="--orden:4">
+              <button class="parada-boton" type="button" aria-pressed="false" data-etapa="e5"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">Decisión de la dirección</span><span class="parada-nombre">Toda la red</span></button>
+              <div class="detalle" id="e5" data-estado="decision" data-titulo="Toda la red">
+                <dl><div><dt>Qué entrega</dt><dd>Los doce consultorios dan todos sus turnos por Brújula.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>La recepción atiende menos de la mitad de las llamadas que hoy.</dd></div>
+                <div><dt>Quién decide</dt><dd>La dirección, con los resultados de la prueba a la vista.</dd></div></dl>
+              </div>
+            </li>
+            <li class="parada parada--despues" style="--orden:5">
+              <button class="parada-boton" type="button" aria-pressed="false" data-etapa="e6"><span class="marca-estado" aria-hidden="true"></span><span class="parada-estado">Más adelante</span><span class="parada-nombre">Lista de espera automática</span></button>
+              <div class="detalle" id="e6" data-estado="despues" data-titulo="Lista de espera automática">
+                <dl><div><dt>Qué entrega</dt><dd>Un turno que se cancela se ofrece solo al primero de la lista de espera.</dd></div>
+                <div><dt>Terminada cuando</dt><dd>Ningún hueco por cancelación queda sin ofrecer.</dd></div>
+                <div><dt>Por qué espera</dt><dd>Necesita la conexión con las agendas de todos los consultorios.</dd></div></dl>
+              </div>
+            </li>
+          </ol>
+          <div class="camino-detalle" id="proxima-entrega" aria-live="polite"></div>
+          <div class="leyenda" aria-label="Qué significa cada estado">
+            <span class="estado estado--hecho">Hecho</span><span class="estado estado--curso">En marcha</span>
+            <span class="estado estado--proximo">Siguiente</span><span class="estado estado--decision">Decisión de la dirección</span>
+            <span class="estado estado--despues">Más adelante</span>
+          </div>
+        </figure>
+      </section>
+    </section>
+
+    <!-- VISTA 3 -->
+    <section class="vista" id="numeros" aria-labelledby="t-numeros">
+      <header class="portada">
+        <p class="antetitulo"><span>03</span><span aria-hidden="true">·</span><span>Números</span></p>
+        <h1 id="t-numeros">La prueba ya pasa la meta</h1>
+        <p class="bajada">Turnos dados sin una llamada en los tres consultorios de la prueba. La meta para terminar la etapa es cien por semana, cuatro semanas seguidas.</p>
+      </header>
+
+      <section class="seccion" id="uso-semanal" aria-labelledby="t-uso">
+        <header><h2 id="t-uso">Uso por semana</h2></header>
+        <figure class="columnas" style="margin:0">
+          <figcaption><b>Turnos por semana, sin llamadas</b><span>Las seis semanas de la prueba que ya pasaron. La línea punteada es la meta.</span></figcaption>
+          <div class="eje-y" aria-hidden="true"><span style="--v:0">0</span><span style="--v:25">25</span><span style="--v:50">50</span><span style="--v:75">75</span><span style="--v:100">100</span><span style="--v:125">125</span></div>
+          <div class="area" role="img" aria-label="Semana 1: 41 turnos; semana 2: 64; semana 3: 72; semana 4: 97; semana 5: 108; semana 6: 116.">
+            <div class="meta-linea" style="--v:100" aria-hidden="true"><span>Meta: 100</span></div>
+            <div class="col" style="--v:41"><span>41</span></div>
+            <div class="col" style="--v:64"><span>64</span></div>
+            <div class="col" style="--v:72"><span>72</span></div>
+            <div class="col" style="--v:97"><span>97</span></div>
+            <div class="col" style="--v:108"><span>108</span></div>
+            <div class="col" style="--v:116"><span>116</span></div>
+          </div>
+          <div class="eje-x" aria-hidden="true"><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span><span>S6</span></div>
+        </figure>
+      </section>
+
+      <section class="seccion" id="fuentes" aria-labelledby="t-fuentes">
+        <header><h2 id="t-fuentes">Fuentes</h2><p>Las cifras de terceros llevan su enlace; abre en otra pestaña.</p></header>
+        <ol class="fuentes">
+          <li><span class="cifra">[1]</span><div><a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener noreferrer">Pautas de accesibilidad para el contenido web</a><p>Contraste mínimo y foco visible que cumple esta página.</p></div></li>
+          <li><span class="cifra">[2]</span><div><a href="https://developer.mozilla.org/es/docs/Web/CSS/@media/prefers-reduced-motion" target="_blank" rel="noopener noreferrer">Preferencia de menos movimiento</a><p>Por qué la única animación se apaga si la persona lo pidió.</p></div></li>
+        </ol>
+      </section>
+    </section>
+
+    <footer class="pie">
+      <span>Brújula · informe vivo · lo firma la dirección del proyecto</span>
+      <span>Actualizado el 16 de octubre de 2026</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var raiz = document.documentElement;
+  raiz.classList.add("js");
+
+  /* Tema: sigue al sistema hasta que la persona elige; la elección se recuerda si se puede. */
+  var boton = document.querySelector(".tema");
+  function guardado() { try { return localStorage.getItem("tema"); } catch (e) { return null; } }
+  function oscuroAhora() {
+    var t = raiz.getAttribute("data-theme");
+    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function rotular() { boton.setAttribute("aria-label", oscuroAhora() ? "Cambiar a tema claro" : "Cambiar a tema oscuro"); }
+  if (guardado()) raiz.setAttribute("data-theme", guardado());
+  rotular();
+  boton.addEventListener("click", function () {
+    var nuevo = oscuroAhora() ? "light" : "dark";
+    raiz.setAttribute("data-theme", nuevo);
+    try { localStorage.setItem("tema", nuevo); } catch (e) {}
+    rotular();
+  });
+
+  /* Vistas por dirección (#vista o #seccion): se muestra la vista que contiene el destino. */
+  var vistas = Array.prototype.slice.call(document.querySelectorAll(".vista"));
+  var grupos = Array.prototype.slice.call(document.querySelectorAll(".grupo"));
+  var espia = null;
+  function vistaDe(id) {
+    var destino = id && document.getElementById(id);
+    var v = destino && destino.closest(".vista");
+    return v || vistas[0];
+  }
+  function mostrar(id, desplazar) {
+    var v = vistaDe(id);
+    vistas.forEach(function (x) { x.classList.toggle("activa", x === v); });
+    grupos.forEach(function (g) {
+      var a = g.querySelector("[data-vista]");
+      var es = a.getAttribute("data-vista") === v.id;
+      g.classList.toggle("abierto", es);
+      if (es) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.title = v.querySelector("h1").textContent + " · Brújula";
+    seguir(v);
+    var destino = document.getElementById(id);
+    if (desplazar) {
+      if (destino && destino !== v) destino.scrollIntoView();
+      else window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener("hashchange", function () { mostrar(location.hash.slice(1), true); });
+
+  /* Seguimiento: el menú marca la sección que se está leyendo. */
+  function seguir(v) {
+    if (espia) espia.disconnect();
+    var enlaces = document.querySelectorAll(".secciones a");
+    if (!("IntersectionObserver" in window)) return;
+    espia = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Array.prototype.forEach.call(enlaces, function (a) {
+          if (a.getAttribute("href") === "#" + en.target.id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    Array.prototype.forEach.call(v.querySelectorAll("[id]"), function (s) {
+      if (document.querySelector('.secciones a[href="#' + s.id + '"]')) espia.observe(s);
+    });
+  }
+
+  /* El camino: elegir una etapa muestra su detalle debajo del diagrama. */
+  var ROTULO = { hecho: "Hecho", curso: "En marcha", siguiente: "Siguiente", decision: "Decisión de la dirección", despues: "Más adelante" };
+  var PASTILLA = { hecho: "hecho", curso: "curso", siguiente: "proximo", decision: "decision", despues: "despues" };
+  Array.prototype.forEach.call(document.querySelectorAll(".camino"), function (camino) {
+    var panel = camino.querySelector(".camino-detalle");
+    var botones = camino.querySelectorAll(".parada-boton");
+    function elegir(boton) {
+      var d = document.getElementById(boton.getAttribute("data-etapa"));
+      Array.prototype.forEach.call(botones, function (b) { b.setAttribute("aria-pressed", String(b === boton)); });
+      var estado = d.getAttribute("data-estado");
+      panel.innerHTML = "";
+      var h = document.createElement("h3");
+      h.textContent = d.getAttribute("data-titulo") + " ";
+      var p = document.createElement("span");
+      p.className = "estado estado--" + PASTILLA[estado];
+      p.textContent = ROTULO[estado];
+      h.appendChild(p);
+      panel.appendChild(h);
+      Array.prototype.forEach.call(d.querySelectorAll("dl > div"), function (fila) { panel.appendChild(fila.cloneNode(true)); });
+    }
+    Array.prototype.forEach.call(botones, function (b) {
+      var d = document.getElementById(b.getAttribute("data-etapa"));
+      b.setAttribute("aria-label", d.getAttribute("data-titulo") + ", " + ROTULO[d.getAttribute("data-estado")]);
+      b.setAttribute("aria-controls", panel.id);
+      b.addEventListener("click", function () { elegir(b); });
+    });
+    elegir(camino.querySelector('.parada-boton[aria-pressed="true"]') || botones[0]);
+  });
+
+  mostrar(location.hash.slice(1), true);
+})();
+</script>
+</body>
+</html>
