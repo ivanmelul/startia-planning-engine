@@ -37,6 +37,8 @@ La semana va de la hora 0 (lunes 00:00) a la hora 168. Los pedidos sin ficha de 
 
 ## Garantías (las pruebas de contrato las verifican en cualquier motor)
 
+El kit `planning.contract.testing` cubre hoy las garantías 1, 2, 5 y 7 y que cada pedido aparezca una sola vez. Las 3, 4 y 6 piden escenarios y llegan con el primer motor real.
+
 1. Ninguna corrida se superpone con otra en su línea, ni cae dentro de un bloque de parada.
 2. Todo pedido va a una línea que admite su formato.
 3. En líneas mixtas, una corrida sugerida respeta la campaña de su formato.
