@@ -21,7 +21,7 @@ Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR
 ## Qué sigue
 
 1. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9). En curso: trabajo 3, datos sintéticos (`src/planning/synthetic`). Después: motor de referencia, evaluador, interfaz.
+2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9) y trabajo 3 (datos sintéticos, PR #10). En curso: trabajo 4, motor de referencia (greedy), en dos PRs: primero tiempos y cambios, después búsqueda, sugerir y auto-fill. Después: evaluador, interfaz.
 
 ## Qué está bloqueado
 
