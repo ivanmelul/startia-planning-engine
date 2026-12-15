@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9X7B6NFA5304HGPAHGN0XRH
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "chore/zones-and-sensitive-paths"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."
