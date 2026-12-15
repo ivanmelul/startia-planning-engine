@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9XEGDHBSR6PCJQRY8J86RH1
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "feat/report-spanish-and-inputs"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."
