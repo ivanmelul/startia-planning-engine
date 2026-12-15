@@ -1,0 +1,12 @@
+schema_version: "1"
+id: 01M9XAZVAJRR1X79JA8PB2PM5S
+objective: "Add the greedy placement search and shedding"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/engines/greedy/search.py"
+  - "tests/greedy/test_search.py"
+  - ".ingol/work-items/01M9XAZVAJRR1X79JA8PB2PM5S/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
