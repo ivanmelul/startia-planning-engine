@@ -4,13 +4,13 @@
 
 ## Dónde estamos
 
-Propuesta, arquitectura y contrato del motor están en `main` (PR #2) pero **sin aprobar por una persona**. Nada se construye antes de la aprobación (`docs/propuesta.md`).
+Propuesta, arquitectura y contrato del motor están en `main`. **La propuesta está aprobada** (2026-12-15, `docs/propuesta.md`); la arquitectura sigue sin aprobar.
 
 ## Decisiones que necesito del dueño (una por una)
 
 Contestá en una sola línea cada una. Tus palabras se copian tal cual en la sección «Aprobación» del documento que corresponda.
 
-1. **Propuesta** (`docs/propuesta.md`): ¿la aprobás, la aprobás con cambios (cuáles) o no? Mi recomendación: leerla entera y aprobarla; la parte 10 es la decisión de fondo.
+1. ~~**Propuesta**~~ Aprobada (2026-12-15).
 2. **P9**: ¿el motor de referencia copia también los defectos del greedy (A, lo recomiendo, porque corregirlos cambia la vara) o solo su comportamiento correcto (B)?
 3. **P8**: ¿qué entiende el director por «sirve»: tiempo, errores, venta o equipo? Define los criterios de `docs/piloto-ingol.md`.
 4. **Arquitectura** (`docs/architecture/`): ¿la aprobás? Es un cambio crítico: va con su propio PR y la aprobación de la otra cuenta.
@@ -20,13 +20,13 @@ Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR
 
 ## Qué sigue
 
-1. Aprobar la propuesta y la arquitectura (el dueño, con sus palabras en la sección Aprobación).
+1. Aprobar la arquitectura (el dueño, con sus palabras en la sección Aprobación).
 2. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-3. Trabajo 1: zonas y rutas sensibles. Después contrato, datos sintéticos y motor de referencia.
+3. Trabajo 1 (zonas y rutas sensibles): puede arrancar con la propuesta aprobada; contrato y motor esperan la arquitectura. Después contrato, datos sintéticos y motor de referencia.
 
 ## Qué está bloqueado
 
-- Construir: falta la aprobación de la propuesta.
+- Construir contrato y motor: falta la aprobación de la arquitectura.
 - Invitar a `diegomondrik` al repositorio antes de que tenga que aprobar algo.
 
 ## Decisiones ya tomadas

@@ -116,8 +116,8 @@ Ninguno en el producto. En el desarrollo: asistentes de IA que ya usa el dueño.
 
 ## Aprobación
 
-Vacío hasta que una persona apruebe. Nada se construye antes.
+Aprobada por una persona. Las preguntas abiertas de la parte 8 (P8 a P11) siguen abiertas y no bloquean el trabajo 1.
 
-- Quién:
-- Fecha:
-- Sus palabras:
+- Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
+- Fecha: 2026-12-15
+- Sus palabras: «ya mire la propuesta. La apruebo»
