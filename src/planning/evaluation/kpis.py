@@ -51,6 +51,7 @@ class Report:
     changeover_estimated: bool
     lines: Dict[str, LineStats]
     lines_running: int
+    after_week: Tuple[str, ...]      # orders whose run ends after hour 168 (the contract sets no week limit)
     violations: List[str]
 
 
@@ -127,6 +128,7 @@ def evaluate(problem: Problem, plan: Plan) -> Report:
         status_counts=counts, changeover_hours=sum(co_by_line.values()),
         changeover_estimated=problem.weights.estimated or any(c.estimated for c in plan.changeovers),
         lines=lines, lines_running=len({x.line_id for x in plan.runs}),
+        after_week=tuple(o.id for o in problem.orders if o.id in runs and runs[o.id].end > WEEK_HOURS),
         violations=validate(problem, plan))
 
 
