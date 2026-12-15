@@ -1,0 +1,14 @@
+schema_version: "1"
+id: 01M9XEGDHBSR6PCJQRY8J86RH1
+objective: "Spanish report with the input data, the changeover matrix and a reading guide"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/ui/cli.py"
+  - "src/planning/ui/report.py"
+  - "tests/ui/test_report.py"
+  - "tests/ui/test_report_es.py"
+  - ".ingol/work-items/01M9XEGDHBSR6PCJQRY8J86RH1/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
