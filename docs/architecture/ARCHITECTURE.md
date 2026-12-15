@@ -18,7 +18,7 @@ Se pasan estructuras de datos del contrato, en memoria. Sin red ni archivos comp
 
 ## Tecnología
 
-Python y pytest. Motores y evaluador son funciones puras y deterministas: misma entrada, mismo plan. `ortools` entra solo con el motor `cpsat`.
+Python y pytest. Motores y evaluador son funciones puras y deterministas: misma entrada, mismo plan. El motor expone tres operaciones: recalcular desde cero, sugerir una orden y auto-fill. `ortools` entra solo con el motor `cpsat`.
 
 ## Datos compartidos
 

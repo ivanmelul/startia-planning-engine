@@ -1,0 +1,12 @@
+schema_version: "1"
+id: 01M9X2KQ3KVZV7JJGW48QBS67Z
+objective: "Extend the engine contract with the interaction model"
+lane: controlled
+affected_surfaces:
+  - "docs/architecture/ARCHITECTURE.md"
+  - "docs/architecture/engine-contract.md"
+  - "docs/propuesta.md"
+  - ".ingol/work-items/01M9X2KQ3KVZV7JJGW48QBS67Z/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

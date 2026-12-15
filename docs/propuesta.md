@@ -21,7 +21,7 @@ interfaz mínima muestra el plan. `[análisis externo]`
 
 | Entregable | Orden y tamaño | Fuente |
 |---|---|---|
-| Contrato del motor y modelo de datos | 1.º, chico | P3 |
+| Contrato del motor y modelo de datos (plan, sugerir una orden, auto-fill) | 1.º, chico | P3 |
 | Generador de datos sintéticos (misma forma, valores inventados) | 2.º, chico | P4 |
 | Motor de referencia: el greedy de la demo, extraído tal cual | 3.º, mediano | P5 |
 | Evaluador independiente del motor (indicadores) | 4.º, chico | `[supuesto]` |
@@ -72,6 +72,8 @@ Plazos: `[supuesto]` ninguno fijado; el piloto fija el orden, no las fechas.
 
 - P8: ¿qué entiende el dueño del proyecto por «sirve» para el piloto: tiempo, errores, venta o equipo?
 - P9: ¿el motor de referencia replica también los defectos del greedy, o solo su comportamiento correcto?
+- P10: ¿el calendario de campañas es entrada fija o variable que el motor puede proponer? Cambia la salida del contrato (`conversion_proposals`).
+- P11: ¿se pueden fijar corridas a una línea u hora, y el motor las respeta? Cambia la entrada (`pinned`).
 
 ## 9. Nivel y zonas
 
