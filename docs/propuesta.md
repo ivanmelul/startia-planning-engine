@@ -71,7 +71,7 @@ Plazos: `[supuesto]` ninguno fijado; el piloto fija el orden, no las fechas.
 ## 8. Qué falta del cliente
 
 - P8: ¿qué entiende el dueño del proyecto por «sirve» para el piloto: tiempo, errores, venta o equipo?
-- P9: ¿el motor de referencia replica también los defectos del greedy, o solo su comportamiento correcto?
+- P9 (resuelta el 2026-12-15): el motor de referencia copia también los defectos del greedy (opción A). Sus palabras: «hace eso que es lo recomendado».
 - P10: ¿el calendario de campañas es entrada fija o variable que el motor puede proponer? Cambia la salida del contrato (`conversion_proposals`).
 - P11: ¿se pueden fijar corridas a una línea u hora, y el motor las respeta? Cambia la entrada (`pinned`).
 

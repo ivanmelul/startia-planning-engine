@@ -11,7 +11,7 @@ Propuesta, arquitectura y contrato del motor están en `main`. **La propuesta es
 Contestá en una sola línea cada una. Tus palabras se copian tal cual en la sección «Aprobación» del documento que corresponda.
 
 1. ~~**Propuesta**~~ Aprobada (2026-12-15).
-2. **P9**: ¿el motor de referencia copia también los defectos del greedy (A, lo recomiendo, porque corregirlos cambia la vara) o solo su comportamiento correcto (B)?
+2. ~~**P9**~~ Resuelta (2026-12-15): el motor de referencia copia los defectos del greedy (A).
 3. **P8**: ¿qué entiende el director por «sirve»: tiempo, errores, venta o equipo? Define los criterios de `docs/piloto-ingol.md`.
 4. ~~**Arquitectura**~~ Aprobada (2026-12-15).
 5. **Invitar al director** (`diegomondrik`) al repositorio: ¿ahora o cuando tenga que aprobar algo?
@@ -21,11 +21,11 @@ Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR
 ## Qué sigue
 
 1. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-2. Trabajo 1 (zonas y rutas sensibles); después contrato, datos sintéticos y motor de referencia.
+2. Hecho: trabajo 1 (zonas, PR #7). En curso: trabajo 2, contrato y modelo de datos (`src/planning/contract`). Después: datos sintéticos, motor de referencia, evaluador, interfaz.
 
 ## Qué está bloqueado
 
-Nada bloquea el trabajo 1. Pendiente de decidir: P8, P9 (recomiendo que el motor de referencia copie los defectos del greedy), P10, P11, e invitar a `diegomondrik` al repositorio antes de que tenga que aprobar algo.
+Nada bloquea el trabajo en curso. Pendiente de decidir: P8, P10, P11, e invitar a `diegomondrik` al repositorio antes de que tenga que aprobar algo.
 
 ## Decisiones ya tomadas
 
