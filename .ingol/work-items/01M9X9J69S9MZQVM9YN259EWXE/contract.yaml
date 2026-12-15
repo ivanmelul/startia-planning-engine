@@ -1,0 +1,15 @@
+schema_version: "1"
+id: 01M9X9J69S9MZQVM9YN259EWXE
+objective: "Add the greedy engine time math"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/engines/__init__.py"
+  - "src/planning/engines/greedy/__init__.py"
+  - "src/planning/engines/greedy/timeline.py"
+  - "tests/conftest.py"
+  - "tests/greedy/test_timeline.py"
+  - ".ingol/work-items/01M9X9J69S9MZQVM9YN259EWXE/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
