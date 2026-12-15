@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9X6RN7KVE0RNN24CTGD40EV
+objective: "Record the owner's approval of the architecture and engine contract"
+lane: controlled
+affected_surfaces:
+  - "STATUS.md"
+  - "docs/architecture/ARCHITECTURE.md"
+  - ".ingol/work-items/01M9X6RN7KVE0RNN24CTGD40EV/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
