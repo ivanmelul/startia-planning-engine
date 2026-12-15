@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9X7B6NFA5304HGPAHGN0XRH
+objective: "Mark the contract and architecture as zones and sensitive paths"
+lane: controlled
+affected_surfaces:
+  - ".ingol/policies/fast-lane.yaml"
+  - ".ingol/policies/project-level.yaml"
+  - ".ingol/work-items/01M9X7B6NFA5304HGPAHGN0XRH/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

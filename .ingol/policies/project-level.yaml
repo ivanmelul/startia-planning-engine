@@ -1,3 +1,8 @@
 schema_version: "2"
 level: 2
 security_review: by-level
+zones:
+  - path: src/planning/contract/**
+    level: 3
+  - path: docs/architecture/**
+    level: 3
