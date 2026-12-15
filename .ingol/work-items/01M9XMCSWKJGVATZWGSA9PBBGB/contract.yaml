@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9XMCSWKJGVATZWGSA9PBBGB
+objective: "Add the optional explanation piece to the architecture and the contract"
+lane: controlled
+affected_surfaces:
+  - "docs/architecture/ARCHITECTURE.md"
+  - "docs/architecture/engine-contract.md"
+  - ".ingol/work-items/01M9XMCSWKJGVATZWGSA9PBBGB/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
