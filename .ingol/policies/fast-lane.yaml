@@ -13,6 +13,8 @@ fast_file_suffixes:
 # agente o al verificador. El primer trabajo del proyecto suma acá las rutas
 # de su código sensible (las de sus zonas).
 sensitive_paths:
+  - src/planning/contract/**
+  - docs/architecture/**
   - .gitattributes
   - .claude/**
   - CLAUDE.md
