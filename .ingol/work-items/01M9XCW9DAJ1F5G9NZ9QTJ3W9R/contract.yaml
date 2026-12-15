@@ -1,0 +1,14 @@
+schema_version: "1"
+id: 01M9XCW9DAJ1F5G9NZ9QTJ3W9R
+objective: "Add the engine-independent plan evaluator"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/evaluation/__init__.py"
+  - "src/planning/evaluation/kpis.py"
+  - "tests/evaluation/test_kpis.py"
+  - "tests/evaluation/test_with_greedy.py"
+  - ".ingol/work-items/01M9XCW9DAJ1F5G9NZ9QTJ3W9R/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
