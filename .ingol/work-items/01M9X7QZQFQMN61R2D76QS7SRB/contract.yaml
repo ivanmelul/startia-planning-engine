@@ -1,0 +1,20 @@
+schema_version: "1"
+id: 01M9X7QZQFQMN61R2D76QS7SRB
+objective: "Add the engine contract data model and interface"
+lane: controlled
+affected_surfaces:
+  - ".gitignore"
+  - "STATUS.md"
+  - "docs/architecture/engine-contract.md"
+  - "docs/propuesta.md"
+  - "pyproject.toml"
+  - "src/planning/__init__.py"
+  - "src/planning/contract/__init__.py"
+  - "src/planning/contract/engine.py"
+  - "src/planning/contract/types.py"
+  - "tests/contract/factories.py"
+  - "tests/contract/test_model.py"
+  - ".ingol/work-items/01M9X7QZQFQMN61R2D76QS7SRB/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

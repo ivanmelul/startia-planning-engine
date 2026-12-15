@@ -33,7 +33,7 @@ La semana va de la hora 0 (lunes 00:00) a la hora 168. Los pedidos sin ficha de 
 - Por línea, la lista ordenada de corridas con inicio y fin calculados, y los bloques de cambio con sus minutos y motivos.
 - Pedidos sin asignar y pedidos pasados a la semana siguiente.
 - Opcional: `conversion_proposals`, lista vacía en un motor que trata el calendario como fijo (ver «Preguntas abiertas»).
-- Por pedido, estado: crítico (sin asignar o tarde), atención (termina a menos de 6 h del despacho) o bien.
+- El estado por pedido (crítico, atención o bien) lo deriva el evaluador a partir del plan; el motor no lo calcula.
 
 ## Garantías (las pruebas de contrato las verifican en cualquier motor)
 
