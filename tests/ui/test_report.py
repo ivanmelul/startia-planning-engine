@@ -88,8 +88,8 @@ def test_the_estimated_note_appears_only_when_an_input_is_a_guess():
     exact = dataclasses.replace(default_weights(), estimated=False)
     p, pl = _good()
     p_exact = dataclasses.replace(p, weights=exact)
-    assert "estimated" not in render_report(p_exact, pl).lower().replace("estimated by", "")
-    assert "Estimated" in render_report(p, pl)
+    assert "some inputs are guesses" not in render_report(p_exact, pl)
+    assert "some inputs are guesses" in render_report(p, pl)
 
 
 # ---- reference comparison ---------------------------------------------------------------------------------------------
@@ -174,7 +174,7 @@ def test_the_report_module_does_not_import_any_engine():
 
 def test_the_command_writes_a_report_for_a_generated_week(tmp_path):
     out = tmp_path / "week.html"
-    assert main(["--seed", "1", "--out", str(out)]) == 0
+    assert main(["--seed", "1", "--lang", "en", "--out", str(out)]) == 0
     text = out.read_text()
     assert "Service level" in text and "O001" in text
 
