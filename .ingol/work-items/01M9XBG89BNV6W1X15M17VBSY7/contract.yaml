@@ -1,0 +1,13 @@
+schema_version: "1"
+id: 01M9XBG89BNV6W1X15M17VBSY7
+objective: "Add the greedy reference engine behind the contract"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/engines/greedy/__init__.py"
+  - "src/planning/engines/greedy/engine.py"
+  - "tests/greedy/test_engine.py"
+  - ".ingol/work-items/01M9XBG89BNV6W1X15M17VBSY7/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
