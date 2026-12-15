@@ -1,0 +1,17 @@
+schema_version: "1"
+id: 01M9XDNHYVTVXNT799F016AGTV
+objective: "Add the HTML plan report and the after-the-week indicator"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/evaluation/kpis.py"
+  - "src/planning/ui/__init__.py"
+  - "src/planning/ui/__main__.py"
+  - "src/planning/ui/cli.py"
+  - "src/planning/ui/report.py"
+  - "tests/evaluation/test_kpis.py"
+  - "tests/ui/test_report.py"
+  - ".ingol/work-items/01M9XDNHYVTVXNT799F016AGTV/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

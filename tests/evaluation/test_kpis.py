@@ -201,3 +201,13 @@ def test_if_a_broken_plan_lists_an_order_twice_its_first_run_is_the_one_judged()
     p = mk([f.order("A", ship=20.0)])
     r = evaluate(p, plan(runs=[run("A", "L1", 0, 10), run("A", "L2", 30, 40)]))
     assert r.statuses["A"] is Status.GOOD and r.violations           # the duplicate is reported as a violation
+
+
+def test_orders_that_end_after_the_week_are_reported_and_ending_exactly_at_the_end_is_not():
+    p = mk([f.order("A", ship=500), f.order("B", ship=500), f.order("C", ship=500)])
+    r = evaluate(p, plan(runs=[run("A", "L1", 150, 168.0), run("B", "L1", 168.5, 180), run("C", "L2", 100, 170)]))
+    assert r.after_week == ("B", "C")           # in the order of the problem; A ends exactly at hour 168
+
+
+def test_a_plan_inside_the_week_reports_nothing_after_it():
+    assert evaluate(*(mk([f.order("A")]), plan(runs=[run("A", "L1", 0, 10)]))).after_week == ()
