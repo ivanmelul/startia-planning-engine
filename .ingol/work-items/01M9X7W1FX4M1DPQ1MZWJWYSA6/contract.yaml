@@ -1,0 +1,13 @@
+schema_version: "1"
+id: 01M9X7W1FX4M1DPQ1MZWJWYSA6
+objective: "Add the contract test kit"
+lane: controlled
+affected_surfaces:
+  - "docs/architecture/engine-contract.md"
+  - "src/planning/contract/testing.py"
+  - "tests/contract/stub_engines.py"
+  - "tests/contract/test_contract_kit.py"
+  - ".ingol/work-items/01M9X7W1FX4M1DPQ1MZWJWYSA6/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
