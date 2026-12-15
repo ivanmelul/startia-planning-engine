@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9X8NP7SJ4SX1KPPPSJBB935
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "feat/synthetic-data"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."
