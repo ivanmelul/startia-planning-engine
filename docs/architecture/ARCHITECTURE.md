@@ -46,4 +46,8 @@ Las áreas, sus carpetas y sus interfaces están en `.ingol/policies/distributio
 
 ## Aprobación
 
-Sin completar. Quién aprobó, cuándo y con qué palabras.
+Aprobada por una persona, junto con `docs/architecture/engine-contract.md` (su sección «Preguntas abiertas» sigue abierta: no son decisiones).
+
+- Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
+- Fecha: 2026-12-15
+- Sus palabras: «ya supervise ambos: architecture y engine contraxt. Los apruebo.»
