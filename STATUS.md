@@ -21,7 +21,7 @@ Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR
 ## Qué sigue
 
 1. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9) y trabajo 3 (datos sintéticos, PR #10). En curso: trabajo 4, motor de referencia (greedy), en tres PRs: tiempos y cambios (PR #11, hecho), búsqueda de colocación y desalojo (este), y el motor completo con sugerir y auto-fill. Después: evaluador, interfaz.
+2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9) y trabajo 3 (datos sintéticos, PR #10). Trabajo 4, motor de referencia (greedy): tiempos y cambios (PR #11), búsqueda y desalojo (PR #12) y el motor completo con sugerir y auto-fill (este PR). Pendiente del trabajo 4: comparar contra el greedy original de la demo (arnés aparte). Después: evaluador (trabajo 5), interfaz (trabajo 6).
 
 ## Qué está bloqueado
 
