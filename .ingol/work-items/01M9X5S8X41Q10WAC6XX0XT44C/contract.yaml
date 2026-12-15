@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9X5S8X41Q10WAC6XX0XT44C
+objective: "Record the owner's approval of the proposal"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "docs/propuesta.md"
+  - ".ingol/work-items/01M9X5S8X41Q10WAC6XX0XT44C/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
