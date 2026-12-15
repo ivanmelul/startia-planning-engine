@@ -4,7 +4,7 @@
 
 ## Dónde estamos
 
-Propuesta, arquitectura y contrato del motor están en `main`. **La propuesta está aprobada** (2026-12-15, `docs/propuesta.md`); la arquitectura sigue sin aprobar.
+Propuesta, arquitectura y contrato del motor están en `main`. **La propuesta está aprobada** (2026-12-15, `docs/propuesta.md`); la arquitectura y el contrato del motor, también (2026-12-15).
 
 ## Decisiones que necesito del dueño (una por una)
 
@@ -13,21 +13,19 @@ Contestá en una sola línea cada una. Tus palabras se copian tal cual en la sec
 1. ~~**Propuesta**~~ Aprobada (2026-12-15).
 2. **P9**: ¿el motor de referencia copia también los defectos del greedy (A, lo recomiendo, porque corregirlos cambia la vara) o solo su comportamiento correcto (B)?
 3. **P8**: ¿qué entiende el director por «sirve»: tiempo, errores, venta o equipo? Define los criterios de `docs/piloto-ingol.md`.
-4. **Arquitectura** (`docs/architecture/`): ¿la aprobás? Es un cambio crítico: va con su propio PR y la aprobación de la otra cuenta.
+4. ~~**Arquitectura**~~ Aprobada (2026-12-15).
 5. **Invitar al director** (`diegomondrik`) al repositorio: ¿ahora o cuando tenga que aprobar algo?
 
 Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR. Lo aprueba la otra cuenta (`ivomelul`) y `bootstrap` tiene que pasar; si falló antes de la aprobación, se vuelve a correr.
 
 ## Qué sigue
 
-1. Aprobar la arquitectura (el dueño, con sus palabras en la sección Aprobación).
-2. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-3. Trabajo 1 (zonas y rutas sensibles): puede arrancar con la propuesta aprobada; contrato y motor esperan la arquitectura. Después contrato, datos sintéticos y motor de referencia.
+1. Acordar con el director los criterios de `docs/piloto-ingol.md`.
+2. Trabajo 1 (zonas y rutas sensibles); después contrato, datos sintéticos y motor de referencia.
 
 ## Qué está bloqueado
 
-- Construir contrato y motor: falta la aprobación de la arquitectura.
-- Invitar a `diegomondrik` al repositorio antes de que tenga que aprobar algo.
+Nada bloquea el trabajo 1. Pendiente de decidir: P8, P9 (recomiendo que el motor de referencia copie los defectos del greedy), P10, P11, e invitar a `diegomondrik` al repositorio antes de que tenga que aprobar algo.
 
 ## Decisiones ya tomadas
 
