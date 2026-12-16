@@ -52,3 +52,11 @@ Aprobada por una persona, junto con `docs/architecture/engine-contract.md` (su s
 - Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
 - Fecha: 2026-12-15
 - Sus palabras: «ya supervise ambos: architecture y engine contraxt. Los apruebo.»
+
+### Actualización: pieza opcional `explain` (2026-12-16)
+
+Se agrega al diseño la pieza opcional **Explicación** (`src/planning/explain`) y, en `engine-contract.md`, el `plan_with_trace` opcional. El resto de este documento sigue aprobado como estaba.
+
+- Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
+- Fecha: 2026-12-16
+- Sus palabras: «ya lo leí, apruebo la pieza explain»
