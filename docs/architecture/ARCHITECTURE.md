@@ -12,7 +12,8 @@ Planificar la semana de las líneas decoradoras con un motor **reemplazable**, y
 - **Motores** (`src/planning/engines/*`): cada uno implementa el contrato. Primero `greedy` (el de la demo), después `cpsat`.
 - **Evaluador** (`src/planning/evaluation`): recibe problema y plan, calcula indicadores y valida restricciones duras. No importa ningún motor.
 - **Datos sintéticos** (`src/planning/synthetic`): genera problemas con semilla fija.
-- **Interfaz** (`src/planning/ui`): muestra un plan; llama al motor solo por el contrato.
+- **Explicación** (`src/planning/explain`): el registro neutral de cómo decidió un motor cada pedido: posiciones probadas, descartes con su motivo, ranking y el criterio que desempató. Lo producen los motores que quieran explicarse y lo lee la interfaz; ninguna de las dos piezas importa a la otra. Es opcional y no forma parte del contrato.
+- **Interfaz** (`src/planning/ui`): muestra un plan y, si hay un registro de explicación, el porqué de cada pedido. El informe no importa ningún motor; solo el comando (`python -m planning.ui`) arma el motor concreto.
 
 Se pasan estructuras de datos del contrato, en memoria. Sin red ni archivos compartidos.
 
@@ -22,7 +23,7 @@ Python y pytest. Motores y evaluador son funciones puras y deterministas: misma 
 
 ## Datos compartidos
 
-Solo los tipos del contrato. Cambiarlos es un cambio crítico: lo ven todas las piezas. Detalle completo en `docs/architecture/engine-contract.md`.
+Los tipos del contrato y, para explicar, el registro de `planning.explain`. Cambiarlos es un cambio crítico: lo ven todas las piezas. Detalle completo en `docs/architecture/engine-contract.md`.
 
 ## Accesos y secretos
 
@@ -51,3 +52,11 @@ Aprobada por una persona, junto con `docs/architecture/engine-contract.md` (su s
 - Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
 - Fecha: 2026-12-15
 - Sus palabras: «ya supervise ambos: architecture y engine contraxt. Los apruebo.»
+
+### Actualización: pieza opcional `explain` (2026-12-16)
+
+Se agrega al diseño la pieza opcional **Explicación** (`src/planning/explain`) y, en `engine-contract.md`, el `plan_with_trace` opcional. El resto de este documento sigue aprobado como estaba.
+
+- Quién: Ivan Melul (`ivanmelul`), dueño del proyecto
+- Fecha: 2026-12-16
+- Sus palabras: «ya lo leí, apruebo la pieza explain»

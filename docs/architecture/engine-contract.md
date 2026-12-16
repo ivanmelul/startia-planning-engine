@@ -56,3 +56,5 @@ El kit `planning.contract.testing` cubre hoy las garantías 1, 2, 5 y 7 y que ca
 ## Fuera del contrato
 
 Indicadores (los calcula el evaluador), la interfaz y el generador de datos.
+
+**La explicación es opcional.** Un motor puede ofrecer `plan_with_trace(problem) -> (Plan, Trace)` (`planning.explain`). Tiene que devolver exactamente el mismo plan que `plan`: el rastro describe lo que el motor hizo, no lo cambia. Un motor que no lo ofrezca sigue cumpliendo el contrato.
