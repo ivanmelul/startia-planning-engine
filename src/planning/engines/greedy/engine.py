@@ -5,9 +5,10 @@ from ``timeline.layout_line``, the same function the search uses (contract guara
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from planning.contract import Changeover, OrderType, Plan, Problem, Run, Suggestion
+from planning.explain import CandidateTrace, Decision, Displacement, QueueItem, Trace
 
 from . import search
 from .search import Rules, State, Worst
@@ -41,7 +42,60 @@ def _from_plan(rules: Rules, plan: Plan) -> State:
     return State(schedule, list(plan.unassigned), list(plan.rolled))
 
 
-def _autofill(rules: Rules, st: State) -> None:
+class _Recorder:
+    """Collects what the engine tried, in the order it tried it. Passing none costs nothing."""
+
+    def __init__(self) -> None:
+        self.decisions: List[Decision] = []
+        self.queues: List[Tuple[str, Tuple[QueueItem, ...]]] = []
+
+
+def _items(rules: Rules, ids: List[str], names: Tuple[str, ...]) -> Tuple[QueueItem, ...]:
+    def values(oid: str):
+        o = rules.ctx.orders[oid]
+        known = {"priority": o.priority.value, "ship_hour": o.ship_hour}
+        return tuple((n, known[n]) for n in names)
+    return tuple(QueueItem(oid, i + 1, values(oid)) for i, oid in enumerate(ids))
+
+
+def _decision(rules: Rules, oid: str, queue: str, position: int, ev: search.Evaluated,
+              ranked: List[search.Evaluation]) -> Decision:
+    candidates = []
+    for e in ev.items:
+        p = e.placement
+        after = p.ids[p.idx + 1] if p.idx + 1 < len(p.ids) else None
+        candidates.append(CandidateTrace(p.line, p.idx, p.after_id, after, p.sim.ends.get(oid), e.rejection,
+                                         p.sim.rate, p.sim.on_time, p.sim.total, dict(p.sim.metrics), p.same_line,
+                                         e.newly_late))
+    where = {id(e): i for i, e in enumerate(ev.items)}
+    ranking = tuple(where[id(e)] for e in ranked)
+    winner = ranking[0] if ranking else None
+    runner_up = ranking[1] if len(ranking) > 1 else None
+    decisive = None
+    displaced: List[Displacement] = []
+    if winner is not None:
+        decisive = ("only_option" if runner_up is None else
+                    search.decisive_criterion(ranked[0].placement, ranked[1].placement, oid, rules.rule_order))
+        for other, new_end in ranked[0].placement.sim.ends.items():
+            old_end = ev.before_ends.get(other)
+            if other != oid and old_end is not None and new_end > old_end + 1e-9:
+                ship = rules.ctx.orders[other].ship_hour
+                displaced.append(Displacement(other, old_end, new_end, ship, old_end <= ship < new_end))
+    outcome = "placed" if winner is not None else ("rolled" if queue == "replenishment" else "unassigned")
+    return Decision(oid, queue, position, outcome, tuple(ev.skipped), tuple(candidates), ranking, winner, runner_up,
+                    decisive, tuple(displaced))
+
+
+def _place(rules: Rules, st: State, oid: str, rec: Optional[_Recorder], queue: str, position: int):
+    """The engine's choice for one unassigned order; the same code path whether or not it is being recorded."""
+    ev = search.evaluate_candidates(rules, st, Worst(oid, None, True), with_effects=rec is not None)
+    ranked = search.rank_valid(ev, oid, rules.rule_order)
+    if rec is not None:
+        rec.decisions.append(_decision(rules, oid, queue, position, ev, ranked))
+    return ranked[0].placement if ranked else None
+
+
+def _autofill(rules: Rules, st: State, rec: Optional[_Recorder] = None) -> None:
     orders = rules.ctx.orders
 
     def key(oid: str):
@@ -49,14 +103,17 @@ def _autofill(rules: Rules, st: State) -> None:
 
     customers = sorted([i for i in st.backlog if orders[i].type is OrderType.CUSTOMER], key=key)
     replenishment = sorted([i for i in st.backlog if orders[i].type is OrderType.REPLENISHMENT], key=key)
-    for oid in customers:
-        placement = search.find_best_placement(rules, st, Worst(oid, None, True))
+    if rec is not None:
+        rec.queues = [("customers", _items(rules, customers, ("priority", "ship_hour"))),
+                      ("replenishment", _items(rules, replenishment, ("priority", "ship_hour")))]
+    for position, oid in enumerate(customers, 1):
+        placement = _place(rules, st, oid, rec, "customers", position)
         if placement is None:
             continue                       # stays in the backlog; the demo never retries it
         st.backlog.remove(oid)
         st.schedule[placement.line] = list(placement.ids)
-    for oid in replenishment:
-        placement = search.find_best_placement(rules, st, Worst(oid, None, True))
+    for position, oid in enumerate(replenishment, 1):
+        placement = _place(rules, st, oid, rec, "replenishment", position)
         st.backlog.remove(oid)
         if placement is None:
             st.rolled.append(oid)          # a replenishment that does not fit rolls to next week
@@ -68,12 +125,23 @@ class GreedyEngine:
     """Implements the engine contract (`planning.contract.Engine`)."""
 
     def plan(self, problem: Problem) -> Plan:
+        return self._plan(problem, None)[0]
+
+    def plan_with_trace(self, problem: Problem) -> Tuple[Plan, Trace]:
+        """The same plan `plan` returns, plus a record of every position tried for every order and why one won."""
+        plan, trace = self._plan(problem, _Recorder())
+        return plan, trace
+
+    def _plan(self, problem: Problem, rec: Optional[_Recorder]) -> Tuple[Plan, Optional[Trace]]:
         rules = Rules.from_problem(problem)
         backlog = sorted((o.id for o in problem.orders),
                          key=lambda oid: (rules.ctx.orders[oid].ship_hour, search.rank(rules.ctx.orders[oid].priority)))
-        st = State({line_id: [] for line_id in rules.lines}, backlog, [])
-        _autofill(rules, st)
-        return _to_plan(rules, st)
+        st = State({line_id: [] for line_id in rules.lines}, list(backlog), [])
+        _autofill(rules, st, rec)
+        trace = None if rec is None else Trace(
+            "greedy", _items(rules, backlog, ("ship_hour", "priority")), tuple(rec.queues), tuple(rec.decisions),
+            rules.rule_order)
+        return _to_plan(rules, st), trace
 
     def autofill(self, problem: Problem, plan: Plan) -> Plan:
         rules = Rules.from_problem(problem)

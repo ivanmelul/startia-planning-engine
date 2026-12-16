@@ -7,11 +7,12 @@ because the first search already proved a placement exists).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cmp_to_key
-from typing import Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from planning.contract import Format, Order, OrderType, Priority, Problem
+from planning.explain import Rejection
 
 from .timeline import METRIC_KEYS, Context, Sim, simulate
 
@@ -73,18 +74,38 @@ class Placement:
 Candidate = Placement
 
 
+CRITERIA = ("only_option", "service_level", "rule:<key>", "same_line", "earliest_finish", "generation_order")
+
+
+def decisive_criterion(a: Candidate, b: Candidate, target_id: str, rule_order: Sequence[str]) -> str:
+    """The first criterion that tells two positions apart, in the order the engine applies them."""
+    if a.sim.rate != b.sim.rate:
+        return "service_level"
+    for key in rule_order:
+        if a.sim.metrics[key] != b.sim.metrics[key]:
+            return "rule:" + key
+    if a.same_line != b.same_line:
+        return "same_line"
+    if a.sim.ends[target_id] != b.sim.ends[target_id]:
+        return "earliest_finish"
+    return "generation_order"
+
+
 def sort_candidates(cands: Sequence[Candidate], target_id: str, rule_order: Sequence[str]) -> List[Candidate]:
     """Highest service level, then fewest violations rule by rule, then the same line, then the earliest finish.
     The sort is stable: a full tie keeps generation order (line order, then insertion index)."""
     def cmp(a: Candidate, b: Candidate) -> float:
-        if a.sim.rate != b.sim.rate:
+        crit = decisive_criterion(a, b, target_id, rule_order)
+        if crit == "service_level":
             return b.sim.rate - a.sim.rate
-        for key in rule_order:
-            if a.sim.metrics[key] != b.sim.metrics[key]:
-                return a.sim.metrics[key] - b.sim.metrics[key]
-        if a.same_line != b.same_line:
+        if crit.startswith("rule:"):
+            key = crit[5:]
+            return a.sim.metrics[key] - b.sim.metrics[key]
+        if crit == "same_line":
             return -1 if a.same_line else 1
-        return a.sim.ends[target_id] - b.sim.ends[target_id]
+        if crit == "earliest_finish":
+            return a.sim.ends[target_id] - b.sim.ends[target_id]
+        return 0
     return sorted(cands, key=cmp_to_key(cmp))
 
 
@@ -95,23 +116,45 @@ def campaign_format_ok(rules: Rules, line_id: str, fmt: Format, start: float, en
     return all((s_end <= start or s_start >= end) or s_fmt == fmt for s_start, s_end, s_fmt in segs)
 
 
-def hyp_campaign_compliant(rules: Rules, hyp: Mapping[str, Sequence[str]], sim: Sim) -> bool:
-    """Every order on every swing line must respect its campaign, not only the one being placed."""
+def campaign_offender(rules: Rules, hyp: Mapping[str, Sequence[str]], sim: Sim) -> Optional[Tuple[str, str]]:
+    """The first (line, order) whose run breaks its campaign, or None. Every order on every swing line counts,
+    not only the one being placed."""
     for line_id in rules.campaigns:
         for oid in hyp.get(line_id, ()):
             s, e = sim.starts.get(oid), sim.ends.get(oid)
             if s is None or e is None:
                 continue
             if not campaign_format_ok(rules, line_id, rules.ctx.orders[oid].format, s, e):
-                return False
-    return True
+                return line_id, oid
+    return None
 
 
-def find_best_placement(rules: Rules, st: State, worst: Worst) -> Optional[Placement]:
+def hyp_campaign_compliant(rules: Rules, hyp: Mapping[str, Sequence[str]], sim: Sim) -> bool:
+    return campaign_offender(rules, hyp, sim) is None
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    placement: Placement
+    rejection: Optional[Rejection]
+    newly_late: Tuple[str, ...] = ()
+
+
+class Evaluated(NamedTuple):
+    items: List[Evaluation]
+    skipped: List[Tuple[str, str]]       # (line, reason) for lines that do not admit the format
+    before_ends: Dict[str, float]        # end of every scheduled order before the placement (with_effects only)
+
+
+def evaluate_candidates(rules: Rules, st: State, worst: Worst, with_effects: bool = False) -> Evaluated:
+    """Try every insertion position of the order on every eligible line, keeping the verdict on each one."""
     target = rules.ctx.orders[worst.id]
-    cands: List[Candidate] = []
+    before = simulate(rules.ctx, st.schedule, 0).ends if with_effects else {}
+    items: List[Evaluation] = []
+    skipped: List[Tuple[str, str]] = []
     for line_id in rules.lines:
         if target.format not in rules.formats[line_id]:
+            skipped.append((line_id, "format"))
             continue
         base = [i for i in st.schedule[line_id] if i != worst.id]
         for idx in range(len(base) + 1):
@@ -126,14 +169,34 @@ def find_best_placement(rules: Rules, st: State, worst: Worst) -> Optional[Place
                     hyp[other] = list(st.schedule[other])
             sim = simulate(rules.ctx, hyp, len(st.backlog))
             end = sim.ends.get(worst.id)
+            rejection: Optional[Rejection] = None
             if end is None or end > target.ship_hour:
-                continue
-            if not hyp_campaign_compliant(rules, hyp, sim):
-                continue
-            cands.append(Candidate(line_id, idx, ids, sim, line_id == worst.line, ids[idx - 1] if idx > 0 else None))
-    if not cands:
-        return None
-    return sort_candidates(cands, worst.id, rules.rule_order)[0]
+                rejection = Rejection("ship_date", worst.id, line_id, end, target.ship_hour)
+            else:
+                offender = campaign_offender(rules, hyp, sim)
+                if offender is not None:
+                    rejection = Rejection("campaign", offender[1], offender[0])
+            late: Tuple[str, ...] = ()
+            if with_effects:
+                late = tuple(oid for oid, new_end in sim.ends.items()
+                             if oid != worst.id and oid in before and before[oid] <= rules.ctx.orders[oid].ship_hour
+                             and new_end > rules.ctx.orders[oid].ship_hour)
+            items.append(Evaluation(Candidate(line_id, idx, ids, sim, line_id == worst.line,
+                                              ids[idx - 1] if idx > 0 else None), rejection, late))
+    return Evaluated(items, skipped, before)
+
+
+def rank_valid(evaluated: Evaluated, target_id: str, rule_order: Sequence[str]) -> List[Evaluation]:
+    """The valid positions, best first (the single place where the engine's preference is applied)."""
+    valid = [e for e in evaluated.items if e.rejection is None]
+    order = sort_candidates([e.placement for e in valid], target_id, rule_order)
+    by_placement = {id(e.placement): e for e in valid}
+    return [by_placement[id(p)] for p in order]
+
+
+def find_best_placement(rules: Rules, st: State, worst: Worst) -> Optional[Placement]:
+    ranked = rank_valid(evaluate_candidates(rules, st, worst), worst.id, rules.rule_order)
+    return ranked[0].placement if ranked else None
 
 
 def worst_late_order(rules: Rules, st: State) -> Optional[Worst]:

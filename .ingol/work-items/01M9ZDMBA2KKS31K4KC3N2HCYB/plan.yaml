@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9ZDMBA2KKS31K4KC3N2HCYB
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "feat/explain-engine-trace"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."

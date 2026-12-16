@@ -1,0 +1,15 @@
+schema_version: "1"
+id: 01M9ZDMBA2KKS31K4KC3N2HCYB
+objective: "Add the decision trace and plan_with_trace to the greedy engine"
+lane: standard
+affected_surfaces:
+  - "src/planning/engines/greedy/engine.py"
+  - "src/planning/engines/greedy/search.py"
+  - "src/planning/explain/__init__.py"
+  - "src/planning/explain/model.py"
+  - "tests/explain/test_trace_model.py"
+  - "tests/greedy/test_trace.py"
+  - ".ingol/work-items/01M9ZDMBA2KKS31K4KC3N2HCYB/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
