@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9ZPCGGVC6TD7ERSHBJY3NKX
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "pub/report-v3-d"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."

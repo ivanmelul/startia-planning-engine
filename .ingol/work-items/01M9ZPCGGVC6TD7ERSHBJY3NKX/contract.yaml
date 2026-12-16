@@ -1,0 +1,22 @@
+schema_version: "1"
+id: 01M9ZPCGGVC6TD7ERSHBJY3NKX
+objective: "Assemble report v3 with collapsible panels, guide tiles and on-hover reasons"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "odd/tasks/report-v3.md"
+  - "src/planning/ui/cards.py"
+  - "src/planning/ui/logic.py"
+  - "src/planning/ui/report.py"
+  - "src/planning/ui/timeline.py"
+  - "src/planning/ui/views.py"
+  - "tests/ui/test_report.py"
+  - "tests/ui/test_report_es.py"
+  - "tests/ui/test_report_v3.py"
+  - "tests/ui/test_story.py"
+  - "tests/ui/test_timeline_view.py"
+  - "tests/ui/test_views.py"
+  - ".ingol/work-items/01M9ZPCGGVC6TD7ERSHBJY3NKX/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
