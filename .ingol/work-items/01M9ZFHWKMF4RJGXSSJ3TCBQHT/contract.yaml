@@ -1,0 +1,11 @@
+schema_version: "1"
+id: 01M9ZFHWKMF4RJGXSSJ3TCBQHT
+objective: "Order the synthetic lines like the demo (sleek, standard, swing)"
+lane: standard
+affected_surfaces:
+  - "src/planning/synthetic/generator.py"
+  - "tests/synthetic/test_generator.py"
+  - ".ingol/work-items/01M9ZFHWKMF4RJGXSSJ3TCBQHT/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

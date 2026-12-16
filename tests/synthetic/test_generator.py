@@ -21,11 +21,11 @@ def test_default_size_has_22_unique_orders_and_6_lines():
     assert [l.id for l in p.lines] == ["L1", "L2", "L3", "L4", "L5", "L6"]
 
 
-def test_two_dedicated_lines_per_format_and_two_swing_lines():
+def test_lines_follow_the_demo_order_sleek_then_standard_then_swing():
     p = generate(seed=1)
     formats = {l.id: l.formats for l in p.lines}
-    assert formats["L1"] == formats["L2"] == frozenset({Format.STANDARD})
-    assert formats["L3"] == formats["L4"] == frozenset({Format.SLEEK})
+    assert formats["L1"] == formats["L2"] == frozenset({Format.SLEEK})
+    assert formats["L3"] == formats["L4"] == frozenset({Format.STANDARD})
     assert formats["L5"] == formats["L6"] == frozenset({Format.STANDARD, Format.LARGE})
 
 
@@ -60,6 +60,8 @@ def test_calendar_has_a_pm_block_a_conversion_block_and_campaigns_on_one_swing_l
     p = generate(seed=1)
     assert {b.kind for b in p.calendar.blocks} == {BlockKind.PM, BlockKind.CONVERSION}
     assert {c.line_id for c in p.calendar.campaigns} == {"L5"}
+    pm = [b for b in p.calendar.blocks if b.kind is BlockKind.PM]
+    assert [b.line_id for b in pm] == ["L3"]                 # maintenance on the first standard line
 
 
 def test_stress_size_is_supported():
