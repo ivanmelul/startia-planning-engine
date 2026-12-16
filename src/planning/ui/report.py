@@ -8,11 +8,13 @@ it, which the caller passes in (the report never imports an engine).
 from __future__ import annotations
 
 from html import escape
-from typing import Callable, Dict, List, Mapping, Optional
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
 from planning.contract import WEEK_HOURS, InkSheet, OrderType, Plan, Problem
 from planning.evaluation import Band, Report, Status, distance, evaluate, meets_baseline
+from planning.explain import Trace
 
+from . import cards, logic
 from .timefmt import DAYS, hour_label
 
 TEXT: Dict[str, Dict[str, str]] = {
@@ -52,6 +54,12 @@ TEXT: Dict[str, Dict[str, str]] = {
         "matrix_note": "Row = the sheet that ends, column = the sheet that starts, same can size. Changing the can size "
                        "adds the size weight. It is computed by rule from the weights and the sheets; it is not a "
                        "stored table.",
+        "nav_summary": "Summary", "nav_queue": "Queue", "nav_why": "Why each order", "nav_logic": "Logic",
+        "nav_data": "Data", "hero_sub": "Reference engine (%s) · synthetic data", "hero_plain": "Synthetic data",
+        "h_flow": "How the engine decides", "h_why": "Why each order ended up there",
+        "why_intro": "One card per order, in the order the engine placed them. Open a card to see its reasoning and "
+                     "every position it tried.",
+        "legend_type": "Dashed edge: replenishment order.",
         "h_guide": "How to read this screen",
         "guide": ("<b>Service level</b>: orders that finish on or before their ship date, divided by the orders counted "
                   "(scheduled plus unassigned; orders rolled to next week are left out). Green from 98%, amber from 95%, "
@@ -109,6 +117,12 @@ TEXT: Dict[str, Dict[str, str]] = {
         "matrix_note": "Fila = la ficha que termina, columna = la ficha que empieza, mismo tamaño de lata. Si cambia el "
                        "tamaño se suma el peso de tamaño. Se calcula por regla a partir de los pesos y las fichas; no "
                        "es una tabla guardada.",
+        "nav_summary": "Resumen", "nav_queue": "Cola", "nav_why": "Por qué cada pedido", "nav_logic": "Lógica",
+        "nav_data": "Datos", "hero_sub": "Motor de referencia (%s) · datos sintéticos", "hero_plain": "Datos sintéticos",
+        "h_flow": "Cómo decide el motor", "h_why": "Por qué quedó cada pedido ahí",
+        "why_intro": "Una tarjeta por pedido, en el orden en que el motor los colocó. Abrí una tarjeta para ver su "
+                     "razonamiento y todas las posiciones que probó.",
+        "legend_type": "Borde punteado: pedido de reposición.",
         "h_guide": "Cómo leer esta pantalla",
         "guide": ("<b>Nivel de servicio</b>: pedidos que terminan en su fecha de despacho o antes, sobre los pedidos "
                   "contados (programados más sin asignar; los pasados a la semana siguiente no cuentan). Verde desde "
@@ -131,26 +145,56 @@ TEXT: Dict[str, Dict[str, str]] = {
 }
 
 CSS = """
-:root{--bg:#f6f7f9;--fg:#1b1f24;--mute:#5b6570;--card:#fff;--line:#d9dee4;--good:#1f8a4c;--warn:#b7791f;--crit:#c0392b;--block:#8a94a0}
-@media (prefers-color-scheme: dark){:root{--bg:#14171a;--fg:#e8ecef;--mute:#9aa5b0;--card:#1d2226;--line:#2f373d;--good:#3fb27a;--warn:#e0a63b;--crit:#ef6b5b;--block:#6b7580}}
-*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
-h1{font-size:1.3rem;margin:0 0 12px}h2{font-size:1.05rem;margin:22px 0 8px}h3{font-size:.95rem;margin:16px 0 6px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.card b{display:block;font-size:1.5rem}.card span{color:var(--mute);font-size:.85rem}
+:root{--bg:#f3f5f9;--fg:#18202b;--mute:#5d6877;--card:#fff;--line:#dde2ea;--good:#1f8a4c;--warn:#b7791f;--crit:#c0392b;--block:#8a94a0;--accent:#4f46e5;--accent2:#0ea5a4;--band:rgba(79,70,229,.045);--shadow:0 1px 2px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06)}
+@media (prefers-color-scheme: dark){:root{--bg:#10141a;--fg:#e8ecef;--mute:#9aa5b0;--card:#1a2028;--line:#2b333d;--good:#3fb27a;--warn:#e0a63b;--crit:#ef6b5b;--block:#6b7580;--accent:#8b8cf8;--accent2:#34d1cf;--band:rgba(139,140,248,.07);--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.hero{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;padding:22px 16px 26px;margin-bottom:0}
+.hero .in{max-width:1180px;margin:0 auto;display:flex;gap:14px;align-items:center}.hero svg{flex:none;width:46px;height:46px}
+.hero h1{margin:0;font-size:1.45rem;line-height:1.2}.hero p{margin:3px 0 0;opacity:.9;font-size:.9rem}
+.nav{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);overflow-x:auto;white-space:nowrap}
+.nav .in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:8px}
+.nav a{color:var(--fg);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid var(--line);font-size:.85rem}
+.nav a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+h2{font-size:1.1rem;margin:30px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}h3{font-size:.95rem;margin:14px 0 6px}
+section{scroll-margin-top:56px}.mute{color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative}
+.card .ic{position:absolute;right:12px;top:12px;width:22px;height:22px;opacity:.55;color:var(--accent)}
+.card b{display:block;font-size:1.6rem;line-height:1.15}.card span{color:var(--mute);font-size:.85rem}
 .good{color:var(--good)}.warn{color:var(--warn)}.critical{color:var(--crit)}
-.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
-.timeline{min-width:880px}.ticks,.row{position:relative;height:30px;margin-left:34px}.ticks{height:22px;color:var(--mute);font-size:.75rem}.lane{position:absolute;left:0;right:0;top:0;bottom:0}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow)}
+.timeline{min-width:880px}.ticks,.row{position:relative;height:30px;margin-left:44px}.ticks{height:22px;color:var(--mute);font-size:.75rem}.lane{position:absolute;left:0;right:0;top:0;bottom:0}
 .tick{position:absolute;top:0;border-left:1px solid var(--line);padding-left:4px;height:100%}
-.row{margin:4px 0 4px 34px;border-top:1px solid var(--line)}.rowname{position:absolute;left:-34px;top:5px;font-weight:600;font-size:.8rem}
-.bar,.block{position:absolute;top:3px;height:24px;border-radius:4px;overflow:hidden;font-size:.7rem;line-height:24px;padding:0 3px;white-space:nowrap;color:#fff}
+.row{margin:4px 0 4px 44px;border-top:1px solid var(--line);background-image:repeating-linear-gradient(90deg,var(--band) 0,var(--band) calc(100% / 7),transparent calc(100% / 7),transparent calc(200% / 7))}
+.rowname{position:absolute;left:-44px;top:4px;font-weight:700;font-size:.78rem;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px}
+.bar,.block{position:absolute;top:3px;height:24px;border-radius:6px;overflow:hidden;font-size:.7rem;line-height:24px;padding:0 4px;white-space:nowrap;color:#fff}
 .bar.status-good{background:var(--good)}.bar.status-warn{background:var(--warn)}.bar.status-critical{background:var(--crit)}
+.bar.type-replenishment{outline:2px dashed rgba(255,255,255,.75);outline-offset:-3px}
 .block{background:repeating-linear-gradient(45deg,var(--block),var(--block) 4px,transparent 4px,transparent 8px);opacity:.7}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.85rem}th{color:var(--mute);font-weight:600}
-.legend{color:var(--mute);font-size:.8rem;margin-top:6px}.note{background:var(--card);border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;margin:12px 0}
-ul{margin:4px 0;padding-left:20px}details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:14px 0}
+.legend{color:var(--mute);font-size:.8rem;margin-top:6px}.note{background:var(--card);border-left:4px solid var(--warn);padding:8px 12px;border-radius:8px;margin:12px 0;box-shadow:var(--shadow)}
+ul,ol{margin:4px 0;padding-left:22px}details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0;box-shadow:var(--shadow)}
 summary{cursor:pointer;font-weight:600}.mat td,.mat th{text-align:right}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s}
+.flow-step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative;display:flex;flex-direction:column;gap:2px}
+.flow-step .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;margin-bottom:4px}
+.flow-step>span:last-child{color:var(--mute);font-size:.82rem}
+.queues{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.queue-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+ol.queue{padding-left:0;list-style:none;counter-reset:q;max-height:360px;overflow:auto;margin:0}
+ol.queue li{counter-increment:q;display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+ol.queue li::before{content:counter(q);color:var(--accent);font-weight:700;min-width:1.6em}ol.queue li span{color:var(--mute);font-size:.78rem}
+details.why summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.seq{background:var(--accent);color:#fff;border-radius:50%;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem}
+.chip{border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:600;border:1px solid var(--line)}
+.chip.out-placed{color:var(--good);border-color:var(--good)}.chip.out-unassigned{color:var(--crit);border-color:var(--crit)}.chip.out-rolled{color:var(--warn);border-color:var(--warn)}
+.headline{color:var(--mute);font-weight:400;font-size:.85rem}
+.funnel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}.fchip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.8rem}.arrow{color:var(--accent)}
+ol.steps li{margin:4px 0}table.cands tr.win td{background:rgba(31,138,76,.13);font-weight:600}table.cands tr.rej td{color:var(--mute)}
+.logic-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:12px;padding:6px 14px 10px;margin:10px 0;box-shadow:var(--shadow)}
+li.defect{color:var(--crit)}
+@media (max-width:600px){.hero h1{font-size:1.2rem}.hero svg{width:36px;height:36px}}
 """
 
 
@@ -170,6 +214,23 @@ def _e(value: object) -> str:
     return escape(str(value), quote=True)
 
 
+def _svg(body: str, css: str = "ic") -> str:
+    return ('<svg class="%s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % (css, body))
+
+
+ICONS = (
+    _svg('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),                      # service level: gauge
+    _svg('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),                    # on time: check
+    _svg('<circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>'),   # statuses
+    _svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),                      # changeover time: clock
+    _svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),                                          # lines
+)
+HERO_ICON = ('<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" '
+             'stroke-linejoin="round" aria-hidden="true"><path d="M6 40V22l10 6V22l10 6V22l10 6V8h6v32z"/>'
+             '<path d="M12 34h4M22 34h4M32 34h4"/></svg>')
+
+
 def _cards(r: Report, t: Dict[str, str]) -> str:
     c = r.status_counts
     band = {Band.GOOD: "good", Band.WARN: "warn", Band.CRITICAL: "critical"}[r.band]
@@ -180,7 +241,8 @@ def _cards(r: Report, t: Dict[str, str]) -> str:
         '<b>%.1f h</b><span>%s</span>' % (r.changeover_hours, t["card_changeover"]),
         '<b>%d</b><span>%s</span>' % (r.lines_running, t["card_lines"]),
     ]
-    return '<div class="cards">%s</div>' % "".join('<div class="card">%s</div>' % i for i in items)
+    return '<div class="cards">%s</div>' % "".join('<div class="card">%s%s</div>' % (ICONS[k], i)
+                                                   for k, i in enumerate(items))
 
 
 def _status_word(status: Status, t: Dict[str, str]) -> str:
@@ -204,12 +266,13 @@ def _timeline(problem: Problem, plan: Plan, r: Report, t: Dict[str, str], lang: 
             title = "%s · %s %s %s" % (run.order_id, hour_label(run.start, lang), t["to"], hour_label(run.end, lang))
             if o is not None:
                 title += " · %s %s · %s" % (t["ships"], hour_label(o.ship_hour, lang), _status_word(status, t))
-            parts.append('<div class="bar status-%s" style="%s" title="%s">%s</div>' % (
-                status.value, _pos(run.start, run.end), _e(title), _e(run.order_id)))
-        rows.append('<div class="row"><div class="rowname">%s</div><div class="lane">%s</div></div>' % (
-            _e(line.id), "".join(parts)))
-    return '<div class="scroll"><div class="timeline">%s</div></div><div class="legend">%s</div>' % (
-        "".join(rows), t["legend"])
+            kind = o.type.value if o is not None else "customer"
+            parts.append('<div class="bar status-%s type-%s" style="%s" title="%s">%s</div>' % (
+                status.value, kind, _pos(run.start, run.end), _e(title), _e(run.order_id)))
+        rows.append('<div class="row"><div class="rowname" title="%s">%s</div><div class="lane">%s</div></div>' % (
+            _e("%s: %s" % (line.id, ", ".join(sorted(f.value for f in line.formats)))), _e(line.id), "".join(parts)))
+    return '<div class="scroll"><div class="timeline">%s</div></div><div class="legend">%s %s</div>' % (
+        "".join(rows), t["legend"], t["legend_type"])
 
 
 def _table(problem: Problem, plan: Plan, r: Report, t: Dict[str, str], lang: str) -> str:
@@ -322,20 +385,39 @@ def _guide(t: Dict[str, str]) -> str:
 
 def render_report(problem: Problem, plan: Plan, reference: Optional[Plan] = None, title: Optional[str] = None,
                   lang: str = "en", changeover_minutes: Optional[Callable[[InkSheet, InkSheet], float]] = None,
-                  sheet_labels: Optional[Mapping[InkSheet, str]] = None) -> str:
+                  sheet_labels: Optional[Mapping[InkSheet, str]] = None, trace: Optional[Trace] = None) -> str:
     t = _t(lang)
     title = title or t["title"]
     r = evaluate(problem, plan)
-    parts: List[str] = [_cards(r, t), _guide(t)]
+
+    summary: List[str] = [_cards(r, t), _guide(t)]
     if r.changeover_estimated:
-        parts.append('<div class="note">%s</div>' % t["estimated_note"])
-    parts += ["<h2>%s</h2>" % t["h_timeline"], _timeline(problem, plan, r, t, lang)]
+        summary.append('<div class="note">%s</div>' % t["estimated_note"])
+    if trace is not None:
+        summary += ["<h2>%s</h2>" % t["h_flow"], cards.flow(lang)]
+    summary += ["<h2>%s</h2>" % t["h_timeline"], _timeline(problem, plan, r, t, lang)]
     if reference is not None:
-        parts.append(_reference(problem, plan, reference, r, t))
-    parts += [_violations(r, t), _id_list(t["h_after_week"], r.after_week), _id_list(t["h_unassigned"], plan.unassigned),
-              _id_list(t["h_rolled"], plan.rolled), "<h2>%s</h2>" % t["h_orders"], _table(problem, plan, r, t, lang),
-              _inputs(problem, t, lang, changeover_minutes, sheet_labels)]
+        summary.append(_reference(problem, plan, reference, r, t))
+    summary += [_violations(r, t), _id_list(t["h_after_week"], r.after_week), _id_list(t["h_unassigned"], plan.unassigned),
+                _id_list(t["h_rolled"], plan.rolled), "<h2>%s</h2>" % t["h_orders"], _table(problem, plan, r, t, lang)]
+
+    sections: List[Tuple[str, str, str]] = [("resumen", t["nav_summary"], "".join(summary))]
+    if trace is not None:
+        sections += [
+            ("cola", t["nav_queue"], "<h2>%s</h2>%s" % (cards.TEXT[lang]["h_queues"],
+                                                       cards.queues_section(trace, problem, lang))),
+            ("porque", t["nav_why"], "<h2>%s</h2><p class=\"mute\">%s</p>%s" % (
+                t["h_why"], t["why_intro"], cards.order_cards(trace, problem, lang))),
+            ("logica", t["nav_logic"], logic.logic_section(problem.weights, lang)),
+        ]
+    sections.append(("datos", t["nav_data"], _inputs(problem, t, lang, changeover_minutes, sheet_labels)))
+
+    nav = '<nav class="nav"><div class="in">%s</div></nav>' % "".join(
+        '<a href="#%s">%s</a>' % (sid, label) for sid, label, _ in sections)
+    body = "".join('<section id="%s">%s</section>' % (sid, html) for sid, _, html in sections)
+    hero = '<header class="hero"><div class="in">%s<div><h1>%s</h1><p>%s</p></div></div></header>' % (
+        HERO_ICON, _e(title), _e(t["hero_sub"] % trace.engine) if trace is not None else t["hero_plain"])
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            "<title>%s</title><style>%s</style></head><body><h1>%s</h1>%s</body></html>") % (
-        lang, _e(title), CSS, _e(title), "".join(parts))
+            "<title>%s</title><style>%s</style></head><body>%s%s<div class=\"wrap\">%s</div></body></html>") % (
+        lang, _e(title), CSS, hero, nav, body)
