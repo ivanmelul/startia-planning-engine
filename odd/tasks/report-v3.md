@@ -33,8 +33,8 @@ placement logic does not change (S10). Owner's words are quoted verbatim below (
 | ID | Specs | Task | Route | Commit |
 |---|---|---|---|---|
 | T1 | S3, S10 | The engine reports each changeover of the final plan in the trace: line, the two orders, start, end, minutes and its parts (base, ink stations, inner coat, varnish, can size, category, tone, coarse estimate). No placement change: the demo comparison stays identical 3/3. | inline | pending |
-| T2 | S2-S9 | Report redesign: one order list in the real placement order with characteristics and colours; "problems of the plan" panel; zoomable timeline with changeover blocks and their reason on hover; colour by status / format / ink sheet; collapsible panels; livelier reading guide; cards that show the order's final place and who pushed it later. | inline | pending |
-| T3 | S1 | Local page of the demo's dataset (anonymised JSON from the comparison harness), outside the repository. | inline | pending |
+| T2 | S2-S9 | Report redesign: one order list in the real placement order with characteristics and colours; "problems of the plan" panel; zoomable timeline with changeover blocks and their reason on hover; colour by status / format / ink sheet; collapsible panels; livelier reading guide; cards that show the order's final place and who pushed it later. | inline | cbd/ce040f8 (local) |
+| T3 | S1 | Local page of the demo's dataset (anonymised JSON from the comparison harness), outside the repository. | inline | outside git (inputs/comparacion/render_demo.py) |
 | T4 | all | Look at it rendered (desktop and phone, light and dark), mutation check, then ask the owner before publishing. | inline | pending |
 
 ## Log
@@ -47,3 +47,7 @@ placement logic does not change (S10). Owner's words are quoted verbatim below (
   note (it only breaks ties). S6: kept and given importance as a "problems of the plan" panel.
 - L3: changeover timing and parts are not in the contract's `Changeover`; they go in the optional trace (`explain`
   piece, approved in PR #17), so the contract zone is not touched.
+- L4 (evidence): T1 re-ran the demo comparison after the change: 3/3 identical; 12/12 mutants killed. T2: 28/28 mutants
+  killed on views, timeline, cards and assembly after a second round (6 loose tests tightened); 418 tests pass. Seen
+  rendered on the demo week and a synthetic week, 1440 px dark and 390 px light: no horizontal overflow, no JS errors;
+  one defect found by eye and fixed (links in the browser's default blue, unreadable in dark mode).

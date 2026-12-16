@@ -93,3 +93,17 @@ def test_ids_are_escaped_in_the_changeover_tips():
     p = Problem((a, b), (Line("L1", frozenset({STD})),), Calendar(), default_weights())
     html, _, _ = view(p)
     assert "<i>a</i>" not in html and "&lt;i&gt;a&lt;/i&gt;" in html
+
+
+def test_each_changeover_is_drawn_once_on_its_own_line():
+    html, plan, trace = view(generate(seed=2))
+    assert html.count('<div class="co') == len(trace.changeovers)
+
+
+def test_the_tip_says_the_weights_are_estimated_only_when_they_are():
+    p = two_sheets()
+    html, _, _ = view(p)
+    assert "Pesos estimados, no medidos" in html
+    exact = dataclasses.replace(p, weights=dataclasses.replace(p.weights, estimated=False))
+    html2, _, _ = view(exact)
+    assert "Pesos estimados, no medidos" not in html2

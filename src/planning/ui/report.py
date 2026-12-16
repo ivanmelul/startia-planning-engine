@@ -26,14 +26,9 @@ TEXT: Dict[str, Dict[str, str]] = {
         "estimated_note": "Estimated: some inputs are guesses (changeover weights or missing ink data), "
                           "so changeover figures are approximate.",
         "h_timeline": "Timeline",
-        "legend": "Bars: green good · amber attention (6 h of slack or less) · red late. Hatched: planned downtime. "
-                  "Hover or tap a bar for its times. Swipe sideways to see the whole week.",
-        "to": "to", "ships": "ships",
-        "h_constraints": "Hard constraints", "no_violations": "No hard-constraint violations.",
-        "h_after_week": "Runs that end after the week", "h_unassigned": "Unassigned",
-        "h_rolled": "Rolled to next week", "h_orders": "Orders",
-        "th_order": "Order", "th_status": "Status", "th_line": "Line", "th_starts": "Starts", "th_ends": "Ends",
-        "th_ships": "Ships", "th_slack": "Slack (h)",
+        "to": "to",
+        "th_order": "Order", "th_line": "Line",
+        "th_ships": "Ships",
         "h_reference": "Against the reference", "ref_moved": "Orders in a different place",
         "ref_service": "Service level, this plan vs the reference", "ref_meets": "Meets the baseline",
         "ref_fails": "Does not meet the baseline",
@@ -61,7 +56,6 @@ TEXT: Dict[str, Dict[str, str]] = {
         "h_flow": "How the engine decides", "h_why": "Why each order ended up there",
         "why_intro": "One card per order, in the order the engine placed them. Open a card to see its reasoning and "
                      "every position it tried.",
-        "legend_type": "Dashed edge: replenishment order.",
         "h_guide": "How to read this screen",
         "guide": ("<b>Service level</b>: orders that finish on or before their ship date, divided by the orders counted "
                   "(scheduled plus unassigned; orders rolled to next week are left out). Green from 98%, amber from 95%, "
@@ -89,14 +83,9 @@ TEXT: Dict[str, Dict[str, str]] = {
         "estimated_note": "Estimado: algunas entradas son supuestos (pesos de cambio o fichas de tinta faltantes), "
                           "por eso los tiempos de cambio son aproximados.",
         "h_timeline": "Línea de tiempo",
-        "legend": "Barras: verde bien · ámbar atención (6 h de holgura o menos) · rojo tarde. Rayado: parada programada. "
-                  "Pasá el mouse o tocá una barra para ver sus horarios. Deslizá hacia los costados para ver toda la semana.",
-        "to": "a", "ships": "despacho",
-        "h_constraints": "Restricciones duras", "no_violations": "Sin violaciones de restricciones duras.",
-        "h_after_week": "Corridas que terminan después de la semana", "h_unassigned": "Sin asignar",
-        "h_rolled": "Pasados a la semana siguiente", "h_orders": "Pedidos",
-        "th_order": "Pedido", "th_status": "Estado", "th_line": "Línea", "th_starts": "Empieza", "th_ends": "Termina",
-        "th_ships": "Despacho", "th_slack": "Holgura (h)",
+        "to": "a",
+        "th_order": "Pedido", "th_line": "Línea",
+        "th_ships": "Despacho",
         "h_reference": "Contra la referencia", "ref_moved": "Pedidos en otro lugar",
         "ref_service": "Nivel de servicio, este plan vs la referencia", "ref_meets": "Cumple la línea base",
         "ref_fails": "No cumple la línea base",
@@ -126,7 +115,6 @@ TEXT: Dict[str, Dict[str, str]] = {
         "h_flow": "Cómo decide el motor", "h_why": "Por qué quedó cada pedido ahí",
         "why_intro": "Una tarjeta por pedido, en el orden en que el motor los colocó. Abrí una tarjeta para ver su "
                      "razonamiento y todas las posiciones que probó.",
-        "legend_type": "Borde punteado: pedido de reposición.",
         "h_guide": "Cómo leer esta pantalla",
         "guide": ("<b>Nivel de servicio</b>: pedidos que terminan en su fecha de despacho o antes, sobre los pedidos "
                   "contados (programados más sin asignar; los pasados a la semana siguiente no cuentan). Verde desde "
@@ -199,6 +187,7 @@ ol.steps li{margin:4px 0}table.cands tr.win td{background:rgba(31,138,76,.13);fo
 .logic-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:12px;padding:6px 14px 10px;margin:10px 0;box-shadow:var(--shadow)}
 li.defect{color:var(--crit)}
 @media (max-width:600px){.hero h1{font-size:1.2rem}.hero svg{width:36px;height:36px}}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .panel{background:transparent;border:none;box-shadow:none;padding:0;margin:0}
 .panel>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
 .panel>summary::-webkit-details-marker{display:none}

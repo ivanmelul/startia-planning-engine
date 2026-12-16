@@ -76,3 +76,7 @@ def test_without_a_trace_there_are_no_story_panels_but_the_rest_works():
 def test_the_english_report_has_the_same_structure():
     html = full("en")
     assert html.count('<details class="panel"') == len(SECTIONS) and "Problems of the plan" in html
+
+
+def test_links_use_the_theme_colour_so_they_read_in_dark_mode():
+    assert "a{color:var(--accent)" in full()
