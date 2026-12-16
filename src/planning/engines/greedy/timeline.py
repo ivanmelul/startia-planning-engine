@@ -27,6 +27,7 @@ class Changeover:
     hours: float
     metrics: Dict[str, int]
     estimated: bool
+    parts: Tuple[Tuple[str, int, float], ...] = ()   # (what, how many, minutes): for the explanation only
 
 
 def changeover_between(prev: Optional[Order], nxt: Order, w: Weights) -> Changeover:
@@ -34,31 +35,40 @@ def changeover_between(prev: Optional[Order], nxt: Order, w: Weights) -> Changeo
         return Changeover(0.0, _zero_metrics(), False)
     if prev.ink_sheet is None or nxt.ink_sheet is None:
         if prev.format is nxt.format:
-            hours = 0.5
+            hours, why = 0.5, "estimated_same_format"
         elif size_code(prev.format) == size_code(nxt.format):
-            hours = 0.75
+            hours, why = 0.75, "estimated_same_size"
         else:
-            hours = 2.0
-        return Changeover(hours, _zero_metrics(), True)
+            hours, why = 2.0, "estimated_other_size"
+        return Changeover(hours, _zero_metrics(), True, ((why, 1, hours * 60),))
 
     a, b = prev.ink_sheet, nxt.ink_sheet
     stations = sum(
         1 for i in range(max(len(a.inks), len(b.inks), 3))
         if (a.inks[i] if i < len(a.inks) else None) != (b.inks[i] if i < len(b.inks) else None))
     minutes = w.baseline_min + stations * w.ink_station_min
+    parts: List[Tuple[str, int, float]] = [("baseline", 1, w.baseline_min)]
+    if stations:
+        parts.append(("ink_family", stations, stations * w.ink_station_min))
     tone = 1 if (a.tone.value == "dark" and b.tone.value == "light") else 0   # a violation that costs no time
     if a.inner_coat != b.inner_coat:
         minutes += w.inner_coat_min
+        parts.append(("inner_coat", 1, w.inner_coat_min))
     varnish = int(a.outer_varnish != b.outer_varnish)
     if varnish:
         minutes += w.varnish_min
+        parts.append(("varnish", 1, w.varnish_min))
     if size_code(prev.format) != size_code(nxt.format):
         minutes += w.size_min
+        parts.append(("size", 1, w.size_min))
     category = int(a.category != b.category)
     if category:
         minutes += w.category_min
+        parts.append(("category", 1, w.category_min))
+    if tone:
+        parts.append(("tone", 1, 0.0))
     return Changeover(minutes / 60, {"ink_family": stations, "tone": tone, "varnish": varnish,
-                                     "category": category}, False)
+                                     "category": category}, False, tuple(parts))
 
 
 def next_available_start(blocks: Sequence[Tuple[float, float]], cursor: float, duration: float) -> float:
@@ -90,7 +100,7 @@ class Context:
 class LineLayout:
     starts: Dict[str, float]
     ends: Dict[str, float]
-    changeovers: Tuple[Tuple[str, str, Changeover], ...]
+    changeovers: Tuple[Tuple[str, str, Changeover, float, float], ...]   # (before, after, changeover, start, end)
     changeover_hours: float
     metrics: Dict[str, int]
 
@@ -100,18 +110,19 @@ def layout_line(ctx: Context, line_id: str, ids: Sequence[str]) -> LineLayout:
     cursor, prev = 0.0, None
     starts: Dict[str, float] = {}
     ends: Dict[str, float] = {}
-    cos: List[Tuple[str, str, Changeover]] = []
+    cos: List[Tuple[str, str, Changeover, float, float]] = []
     co_hours, metrics = 0.0, _zero_metrics()
     for oid in ids:
         o = ctx.orders[oid]
         if prev is not None:
             co = changeover_between(prev, o, ctx.weights)
             cursor = next_available_start(blocks, cursor, co.hours)   # the changeover must fit in one gap
+            co_start = cursor
             cursor += co.hours
             co_hours += co.hours
             for k in METRIC_KEYS:
                 metrics[k] += co.metrics[k]
-            cos.append((prev.id, o.id, co))
+            cos.append((prev.id, o.id, co, co_start, cursor))
         cursor = next_available_start(blocks, cursor, o.run_hours)
         starts[oid], ends[oid] = cursor, cursor + o.run_hours
         cursor = ends[oid]
