@@ -32,7 +32,8 @@ TEXT: Dict[str, Dict[str, str]] = {
         "lost": "Tiempo perdido en cambios: %.1f h en %d cambios",
         "th_line": "Línea", "th_change": "Cambio", "th_when": "Cuándo", "th_min": "Min", "th_why": "Por qué",
         "legend": "Pasá el mouse sobre una barra o sobre un cambio (la franja oscura entre dos pedidos) para ver el "
-                  "detalle. Rayado: parada programada. Borde punteado: reposición.",
+                  "detalle. Rayado: parada programada. Borde punteado: reposición. Deslizá hacia los costados para ver toda "
+                  "la semana.",
         "lg_status": "Estado: verde bien · ámbar atención · rojo tarde.",
         "lg_format": "Formato:", "lg_sheet": "Ficha de tintas: cada color es una ficha.",
     },
@@ -52,7 +53,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "lost": "Time lost in changeovers: %.1f h in %d changeovers",
         "th_line": "Line", "th_change": "Changeover", "th_when": "When", "th_min": "Min", "th_why": "Why",
         "legend": "Hover a bar or a changeover (the dark strip between two orders) to see the detail. Hatched: "
-                  "planned downtime. Dashed edge: replenishment.",
+                  "planned downtime. Dashed edge: replenishment. Swipe sideways to see the whole week.",
         "lg_status": "Status: green good · amber attention · red late.",
         "lg_format": "Format:", "lg_sheet": "Ink sheet: each colour is one sheet.",
     },

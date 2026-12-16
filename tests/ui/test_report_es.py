@@ -46,8 +46,8 @@ def test_hour_label_in_spanish(hour, label):
 def test_the_spanish_report_speaks_spanish_end_to_end():
     html = render_report(*good(), lang="es")
     assert '<html lang="es">' in html
-    for phrase in ("Nivel de servicio", "Línea de tiempo", "Restricciones duras",
-                   "Sin violaciones de restricciones duras.", "Pedido", "Estado", "Holgura (h)", "Bien"):
+    for phrase in ("Nivel de servicio", "Línea de tiempo", "Problemas del plan",
+                   "Sin problemas de restricciones duras", "Pedido", "Estado", "Holgura (h)", "Bien"):
         assert phrase in html, phrase
     for english in ("Service level", "Timeline", "Hard constraints", "Slack"):
         assert english not in html, english
@@ -58,7 +58,7 @@ def test_the_spanish_report_translates_the_lists_the_reference_and_the_estimated
     better = plan(runs=[run("U1", "L2", 0, 10), run("W", "L1", 0, 10)], rolled=["R1"])     # 100% on time
     html = render_report(p, plan(runs=[run("W", "L1", 170, 180)], unassigned=["U1"], rolled=["R1"]),
                          reference=better, lang="es")
-    for phrase in ("Sin asignar", "Pasados a la semana siguiente", "Corridas que terminan después de la semana",
+    for phrase in ("Sin asignar", "Reposiciones pasadas a la semana siguiente", "Corridas que terminan después de la semana",
                    "Contra la referencia", "No cumple la línea base", "Estimado:", "Pedidos en otro lugar"):
         assert phrase in html, phrase
 

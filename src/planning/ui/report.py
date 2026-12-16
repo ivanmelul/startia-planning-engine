@@ -14,7 +14,7 @@ from planning.contract import WEEK_HOURS, InkSheet, OrderType, Plan, Problem
 from planning.evaluation import Band, Report, Status, distance, evaluate, meets_baseline
 from planning.explain import Trace
 
-from . import cards, logic
+from . import cards, logic, timeline, views
 from .timefmt import DAYS, hour_label
 
 TEXT: Dict[str, Dict[str, str]] = {
@@ -54,8 +54,10 @@ TEXT: Dict[str, Dict[str, str]] = {
         "matrix_note": "Row = the sheet that ends, column = the sheet that starts, same can size. Changing the can size "
                        "adds the size weight. It is computed by rule from the weights and the sheets; it is not a "
                        "stored table.",
-        "nav_summary": "Summary", "nav_queue": "Queue", "nav_why": "Why each order", "nav_logic": "Logic",
-        "nav_data": "Data", "hero_sub": "Reference engine (%s) · synthetic data", "hero_plain": "Synthetic data",
+        "nav_summary": "Summary", "nav_problems": "Problems", "nav_timeline": "Timeline", "nav_orders": "Orders",
+        "h_problems": "Problems of the plan", "h_orders_list": "Orders, in the order they were placed",
+        "data_synthetic": "synthetic data", "data_word": "Data", "inputs_base": "Everything below is what the engine received.", "nav_why": "Why each order", "nav_logic": "Logic",
+        "nav_data": "Data", "hero_sub": "Reference engine (%s) · %s", "hero_plain": "Synthetic data",
         "h_flow": "How the engine decides", "h_why": "Why each order ended up there",
         "why_intro": "One card per order, in the order the engine placed them. Open a card to see its reasoning and "
                      "every position it tried.",
@@ -117,8 +119,10 @@ TEXT: Dict[str, Dict[str, str]] = {
         "matrix_note": "Fila = la ficha que termina, columna = la ficha que empieza, mismo tamaño de lata. Si cambia el "
                        "tamaño se suma el peso de tamaño. Se calcula por regla a partir de los pesos y las fichas; no "
                        "es una tabla guardada.",
-        "nav_summary": "Resumen", "nav_queue": "Cola", "nav_why": "Por qué cada pedido", "nav_logic": "Lógica",
-        "nav_data": "Datos", "hero_sub": "Motor de referencia (%s) · datos sintéticos", "hero_plain": "Datos sintéticos",
+        "nav_summary": "Resumen", "nav_problems": "Problemas", "nav_timeline": "Línea de tiempo", "nav_orders": "Pedidos",
+        "h_problems": "Problemas del plan", "h_orders_list": "Pedidos, en el orden en que se colocaron",
+        "data_synthetic": "datos sintéticos", "data_word": "Datos", "inputs_base": "Todo lo de abajo es lo que recibió el motor.", "nav_why": "Por qué cada pedido", "nav_logic": "Lógica",
+        "nav_data": "Datos", "hero_sub": "Motor de referencia (%s) · %s", "hero_plain": "Datos sintéticos",
         "h_flow": "Cómo decide el motor", "h_why": "Por qué quedó cada pedido ahí",
         "why_intro": "Una tarjeta por pedido, en el orden en que el motor los colocó. Abrí una tarjeta para ver su "
                      "razonamiento y todas las posiciones que probó.",
@@ -195,6 +199,29 @@ ol.steps li{margin:4px 0}table.cands tr.win td{background:rgba(31,138,76,.13);fo
 .logic-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:12px;padding:6px 14px 10px;margin:10px 0;box-shadow:var(--shadow)}
 li.defect{color:var(--crit)}
 @media (max-width:600px){.hero h1{font-size:1.2rem}.hero svg{width:36px;height:36px}}
+.panel{background:transparent;border:none;box-shadow:none;padding:0;margin:0}
+.panel>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::before{content:"▸";color:var(--accent);font-size:1.1rem;transition:transform .15s}
+.panel[open]>summary::before{transform:rotate(90deg)}
+.panel>summary h2{margin:26px 0 10px;flex:1}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
+.tile{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.tile b{color:var(--accent)}.gi{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;background:var(--accent);color:#fff}
+.badges{display:flex;gap:8px;margin-bottom:8px}.badge{min-width:30px;text-align:center;border-radius:999px;padding:2px 10px;font-weight:700;color:#fff}
+.badge.crit{background:var(--crit)}.badge.warn{background:var(--warn)}
+.prob{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--crit);border-radius:12px;padding:6px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.prob.warn{border-left-color:var(--warn)}.prob h3{margin:8px 0 4px}.prob li{margin:4px 0}
+p.ok{color:var(--good);font-weight:600}.note-line{color:var(--mute);font-size:.88rem;margin:0 0 8px}
+table.orders td,table.orders th{white-space:nowrap}table.orders tr.ord td:first-child{border-left:5px solid transparent}
+table.orders tr.fmt-sleek td:first-child{border-left-color:var(--f-sleek)}table.orders tr.fmt-standard td:first-child{border-left-color:var(--f-standard)}
+table.orders tr.fmt-large td:first-child{border-left-color:var(--f-large)}
+.chip.t-customer{color:var(--accent);border-color:var(--accent)}.chip.t-replenishment{color:var(--accent2);border-color:var(--accent2);border-style:dashed}
+.chip.prio{font-weight:700}.chip.prio-A{background:var(--crit);color:#fff;border-color:var(--crit)}.chip.prio-B{background:var(--warn);color:#fff;border-color:var(--warn)}
+.chip.fmt-sleek{color:var(--f-sleek);border-color:var(--f-sleek)}.chip.fmt-standard{color:var(--f-standard);border-color:var(--f-standard)}.chip.fmt-large{color:var(--f-large);border-color:var(--f-large)}
+.chip.st-good{color:var(--good);border-color:var(--good)}.chip.st-warn{color:var(--warn);border-color:var(--warn)}
+.chip.st-critical{color:var(--crit);border-color:var(--crit)}.chip.st-rolled{color:var(--warn);border-color:var(--warn)}
+h4{margin:12px 0 4px;font-size:.88rem;color:var(--accent)}ol.history li{margin:3px 0}li.pushed.late{color:var(--crit);font-weight:600}
 """
 
 
@@ -249,59 +276,6 @@ def _status_word(status: Status, t: Dict[str, str]) -> str:
     return t[{Status.GOOD: "good", Status.WARN: "warn", Status.CRITICAL: "critical", Status.ROLLED: "rolled"}[status]]
 
 
-def _timeline(problem: Problem, plan: Plan, r: Report, t: Dict[str, str], lang: str) -> str:
-    orders = {o.id: o for o in problem.orders}
-    ticks = "".join('<div class="tick" style="left:%.3f%%">%s</div>' % (i * 100 / 7, DAYS[lang][i]) for i in range(7))
-    rows = ['<div class="ticks">%s</div>' % ticks]
-    for line in problem.lines:
-        parts: List[str] = []
-        for b in problem.calendar.blocks:
-            if b.line_id == line.id:
-                parts.append('<div class="block block-%s" style="%s" title="%s %s %s %s"></div>' % (
-                    b.kind.value, _pos(b.start, b.end), _e(b.kind.value.upper()), hour_label(b.start, lang),
-                    t["to"], hour_label(b.end, lang)))
-        for run in sorted((x for x in plan.runs if x.line_id == line.id), key=lambda x: x.start):
-            o = orders.get(run.order_id)
-            status = r.statuses.get(run.order_id, Status.CRITICAL)
-            title = "%s · %s %s %s" % (run.order_id, hour_label(run.start, lang), t["to"], hour_label(run.end, lang))
-            if o is not None:
-                title += " · %s %s · %s" % (t["ships"], hour_label(o.ship_hour, lang), _status_word(status, t))
-            kind = o.type.value if o is not None else "customer"
-            parts.append('<div class="bar status-%s type-%s" style="%s" title="%s">%s</div>' % (
-                status.value, kind, _pos(run.start, run.end), _e(title), _e(run.order_id)))
-        rows.append('<div class="row"><div class="rowname" title="%s">%s</div><div class="lane">%s</div></div>' % (
-            _e("%s: %s" % (line.id, ", ".join(sorted(f.value for f in line.formats)))), _e(line.id), "".join(parts)))
-    return '<div class="scroll"><div class="timeline">%s</div></div><div class="legend">%s %s</div>' % (
-        "".join(rows), t["legend"], t["legend_type"])
-
-
-def _table(problem: Problem, plan: Plan, r: Report, t: Dict[str, str], lang: str) -> str:
-    orders = {o.id: o for o in problem.orders}
-    head = "<tr>%s</tr>" % "".join("<th>%s</th>" % t[k] for k in (
-        "th_order", "th_status", "th_line", "th_starts", "th_ends", "th_ships", "th_slack"))
-    rows: List[str] = []
-    for run in sorted(plan.runs, key=lambda x: (x.line_id, x.start)):
-        o = orders.get(run.order_id)
-        if o is None:
-            continue
-        rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%.1f</td></tr>" % (
-            _e(o.id), _status_word(r.statuses[o.id], t), _e(run.line_id), hour_label(run.start, lang),
-            hour_label(run.end, lang), hour_label(o.ship_hour, lang), o.ship_hour - run.end))
-    return '<div class="scroll"><table>%s%s</table></div>' % (head, "".join(rows))
-
-
-def _id_list(title: str, ids) -> str:
-    if not ids:
-        return ""
-    return "<h2>%s</h2><ul>%s</ul>" % (title, "".join("<li>%s</li>" % _e(i) for i in ids))
-
-
-def _violations(r: Report, t: Dict[str, str]) -> str:
-    if not r.violations:
-        return "<h2>%s</h2><p>%s</p>" % (t["h_constraints"], t["no_violations"])
-    return "<h2>%s</h2><ul>%s</ul>" % (t["h_constraints"], "".join("<li>%s</li>" % _e(v) for v in r.violations))
-
-
 def _reference(problem: Problem, plan: Plan, reference: Plan, r: Report, t: Dict[str, str]) -> str:
     ref = evaluate(problem, reference)
     verdict = t["ref_meets"] if meets_baseline(r, ref) else t["ref_fails"]
@@ -329,9 +303,10 @@ def _sheet_labels(problem: Problem, given: Optional[Mapping[InkSheet, str]]) -> 
 
 def _inputs(problem: Problem, t: Dict[str, str], lang: str,
             changeover_minutes: Optional[Callable[[InkSheet, InkSheet], float]],
-            sheet_labels: Optional[Mapping[InkSheet, str]]) -> str:
+            sheet_labels: Optional[Mapping[InkSheet, str]], data_note: Optional[str] = None) -> str:
     labels = _sheet_labels(problem, sheet_labels)
-    out: List[str] = ["<h2>%s</h2><p>%s</p>" % (t["h_inputs"], t["inputs_intro"]),
+    intro = "%s %s" % (t["inputs_base"], _e(data_note)) if data_note else t["inputs_intro"]
+    out: List[str] = ["<p>%s</p>" % intro,
                       "<h3>%s</h3>" % t["h_input_orders"]]
     out.append(_simple_table(
         [t[k] for k in ("th_order", "th_sku", "th_type", "th_format", "th_pallets", "th_runh", "th_ships", "th_prio",
@@ -378,46 +353,77 @@ def _inputs(problem: Problem, t: Dict[str, str], lang: str,
     return "".join(out)
 
 
-def _guide(t: Dict[str, str]) -> str:
-    items = "".join("<li>%s</li>" % i for i in t["guide"].split("|"))
-    return "<details><summary>%s</summary><ul>%s</ul></details>" % (t["h_guide"], items)
+GUIDE_ICONS = (
+    _svg('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>', "gi"),                  # service level
+    _svg('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>', "gi"),                # status
+    _svg('<path d="M3 12h18"/><path d="M15 6l6 6-6 6"/>', "gi"),                           # slack
+    _svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', "gi"),   # hours
+    _svg('<path d="M7 7h10l-3-3M17 17H7l3 3"/>', "gi"),                                     # changeover
+    _svg('<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>', "gi"),  # estimated
+    _svg('<path d="M4 20L20 4M4 14L14 4M10 20L20 10"/>', "gi"),                             # hatched bars
+    _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', "gi"),      # reference engine
+    _svg('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', "gi"),                 # unassigned / rolled
+    _svg('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/>', "gi"),   # data
+)
+
+
+def _guide(t: Dict[str, str], data_note: Optional[str] = None) -> str:
+    items = t["guide"].split("|")
+    if data_note:
+        items[-1] = "<b>%s</b>: %s" % (t["data_word"], _e(data_note))
+    tiles = "".join('<div class="tile">%s<div>%s</div></div>' % (GUIDE_ICONS[i % len(GUIDE_ICONS)], item)
+                    for i, item in enumerate(items))
+    return '<details class="guide-box"><summary>%s</summary><div class="guide">%s</div></details>' % (
+        t["h_guide"], tiles)
+
+
+def _panel(sid: str, title: str, html: str, open_: bool = True) -> str:
+    return '<section id="%s"><details class="panel"%s><summary><h2>%s</h2></summary><div class="pbody">%s</div>' \
+           "</details></section>" % (sid, " open" if open_ else "", title, html)
 
 
 def render_report(problem: Problem, plan: Plan, reference: Optional[Plan] = None, title: Optional[str] = None,
                   lang: str = "en", changeover_minutes: Optional[Callable[[InkSheet, InkSheet], float]] = None,
-                  sheet_labels: Optional[Mapping[InkSheet, str]] = None, trace: Optional[Trace] = None) -> str:
+                  sheet_labels: Optional[Mapping[InkSheet, str]] = None, trace: Optional[Trace] = None,
+                  data_note: Optional[str] = None) -> str:
     t = _t(lang)
     title = title or t["title"]
     r = evaluate(problem, plan)
 
-    summary: List[str] = [_cards(r, t), _guide(t)]
+    summary: List[str] = [_cards(r, t), _guide(t, data_note)]
     if r.changeover_estimated:
         summary.append('<div class="note">%s</div>' % t["estimated_note"])
     if trace is not None:
-        summary += ["<h2>%s</h2>" % t["h_flow"], cards.flow(lang)]
-    summary += ["<h2>%s</h2>" % t["h_timeline"], _timeline(problem, plan, r, t, lang)]
+        summary += ["<h3>%s</h3>" % t["h_flow"], cards.flow(lang)]
     if reference is not None:
         summary.append(_reference(problem, plan, reference, r, t))
-    summary += [_violations(r, t), _id_list(t["h_after_week"], r.after_week), _id_list(t["h_unassigned"], plan.unassigned),
-                _id_list(t["h_rolled"], plan.rolled), "<h2>%s</h2>" % t["h_orders"], _table(problem, plan, r, t, lang)]
 
-    sections: List[Tuple[str, str, str]] = [("resumen", t["nav_summary"], "".join(summary))]
+    panels: List[Tuple[str, str, str, bool]] = [
+        ("resumen", t["nav_summary"], "".join(summary), True),
+        ("problemas", t["h_problems"], views.problems_panel(problem, plan, r, trace, lang), True),
+        ("linea", t["h_timeline"], timeline.timeline_view(problem, plan, r, trace, lang), True),
+        ("pedidos", t["h_orders_list"], views.order_list(problem, plan, r, trace, lang, sheet_labels), True),
+    ]
     if trace is not None:
-        sections += [
-            ("cola", t["nav_queue"], "<h2>%s</h2>%s" % (cards.TEXT[lang]["h_queues"],
-                                                       cards.queues_section(trace, problem, lang))),
-            ("porque", t["nav_why"], "<h2>%s</h2><p class=\"mute\">%s</p>%s" % (
-                t["h_why"], t["why_intro"], cards.order_cards(trace, problem, lang))),
-            ("logica", t["nav_logic"], logic.logic_section(problem.weights, lang)),
+        panels += [
+            ("porque", t["h_why"], '<p class="mute">%s</p>%s' % (
+                t["why_intro"], cards.order_cards(trace, problem, lang, plan=plan, report=r)), True),
+            ("logica", logic.TEXT[lang]["title"], logic.logic_section(problem.weights, lang, with_title=False), False),
         ]
-    sections.append(("datos", t["nav_data"], _inputs(problem, t, lang, changeover_minutes, sheet_labels)))
+    panels.append(("datos", t["h_inputs"], _inputs(problem, t, lang, changeover_minutes, sheet_labels, data_note),
+                   False))
+    nav_label = {"resumen": t["nav_summary"], "problemas": t["nav_problems"], "linea": t["nav_timeline"],
+                 "pedidos": t["nav_orders"], "porque": t["nav_why"], "logica": t["nav_logic"], "datos": t["nav_data"]}
 
     nav = '<nav class="nav"><div class="in">%s</div></nav>' % "".join(
-        '<a href="#%s">%s</a>' % (sid, label) for sid, label, _ in sections)
-    body = "".join('<section id="%s">%s</section>' % (sid, html) for sid, _, html in sections)
+        '<a href="#%s">%s</a>' % (sid, nav_label[sid]) for sid, _, _, _ in panels)
+    body = "".join(_panel(sid, head, html, open_) for sid, head, html, open_ in panels)
+    data = _e(data_note) if data_note else t["data_synthetic"]
+    sub = _e(t["hero_sub"] % (trace.engine, data_note or t["data_synthetic"])) if trace is not None else \
+        (data if data_note else t["hero_plain"])
     hero = '<header class="hero"><div class="in">%s<div><h1>%s</h1><p>%s</p></div></div></header>' % (
-        HERO_ICON, _e(title), _e(t["hero_sub"] % trace.engine) if trace is not None else t["hero_plain"])
+        HERO_ICON, _e(title), sub)
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            "<title>%s</title><style>%s</style></head><body>%s%s<div class=\"wrap\">%s</div></body></html>") % (
-        lang, _e(title), CSS, hero, nav, body)
+            "<title>%s</title><style>%s%s</style></head><body>%s%s<div class=\"wrap\">%s</div></body></html>") % (
+        lang, _e(title), CSS, timeline.TIMELINE_CSS, hero, nav, body)

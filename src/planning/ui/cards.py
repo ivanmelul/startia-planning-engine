@@ -90,30 +90,6 @@ def flow(lang: str = "es") -> str:
     return '<div class="flow">%s</div>' % steps
 
 
-def _sort_values(values: Tuple[Tuple[str, object], ...], t: Dict[str, str], lang: str) -> str:
-    out = []
-    for name, value in values:
-        out.append(t["sv_priority"] % value if name == "priority" else t["sv_ship"] % hour_label(float(value), lang))
-    return " · ".join(out)
-
-
-def _queue(title: str, items: Sequence[QueueItem], t: Dict[str, str], lang: str) -> str:
-    if not items:
-        return '<div class="queue-box"><h3>%s</h3><p class="mute">%s</p></div>' % (title, t["empty"])
-    lis = "".join('<li><b>%s</b><span>%s</span></li>' % (_e(q.order_id), _sort_values(q.sort_values, t, lang))
-                  for q in items)
-    return '<div class="queue-box"><h3>%s</h3><ol class="queue">%s</ol></div>' % (title, lis)
-
-
-def queues_section(trace: Trace, problem: Problem, lang: str = "es") -> str:
-    t = _t(lang)
-    named = dict(trace.queues)
-    boxes = [_queue(t["q_initial"], trace.initial_queue, t, lang),
-             _queue(t["q_customers"], named.get("customers", ()), t, lang),
-             _queue(t["q_replenishment"], named.get("replenishment", ()), t, lang)]
-    return '<div class="queues">%s</div>' % "".join(boxes)
-
-
 def _plural(n: int, one: str, many: str) -> str:
     return (one if n == 1 else many) % n
 
