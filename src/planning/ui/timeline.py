@@ -31,7 +31,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "est_weights": "Pesos estimados, no medidos",
         "lost": "Tiempo perdido en cambios: %.1f h en %d cambios",
         "th_line": "Línea", "th_change": "Cambio", "th_when": "Cuándo", "th_min": "Min", "th_why": "Por qué",
-        "legend": "Pasá el mouse sobre una barra o sobre un cambio (la franja oscura entre dos pedidos) para ver el "
+        "legend": "Pasá el mouse (o tocá) una barra o un cambio (la franja rayada entre dos pedidos) para ver el "
                   "detalle. Rayado: parada programada. Borde punteado: reposición. Deslizá hacia los costados para ver toda "
                   "la semana.",
         "lg_status": "Estado: verde bien · ámbar atención · rojo tarde.",
@@ -52,7 +52,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "est_weights": "Estimated weights, not measured",
         "lost": "Time lost in changeovers: %.1f h in %d changeovers",
         "th_line": "Line", "th_change": "Changeover", "th_when": "When", "th_min": "Min", "th_why": "Why",
-        "legend": "Hover a bar or a changeover (the dark strip between two orders) to see the detail. Hatched: "
+        "legend": "Hover (or tap) a bar or a changeover (the striped strip between two orders) to see the detail. Hatched: "
                   "planned downtime. Dashed edge: replenishment. Swipe sideways to see the whole week.",
         "lg_status": "Status: green good · amber attention · red late.",
         "lg_format": "Format:", "lg_sheet": "Ink sheet: each colour is one sheet.",
@@ -73,7 +73,8 @@ TIMELINE_CSS = """
 .tl .timeline{min-width:2700px}#z1:checked~.scroll .timeline{min-width:900px}#z3:checked~.scroll .timeline{min-width:5400px}
 .tick.minor{color:var(--mute);opacity:.7;font-size:.65rem}#z1:checked~.scroll .tick.minor{display:none}
 .co{position:absolute;top:1px;height:28px;min-width:3px;background:repeating-linear-gradient(90deg,#1b1f24,#1b1f24 2px,#6b7280 2px,#6b7280 4px);border-radius:2px;cursor:help;z-index:2;opacity:.85}
-.co:hover{opacity:1;outline:2px solid var(--accent)}
+.co:hover,.co:focus{opacity:1;outline:2px solid var(--accent)}
+.tipbox{position:fixed;z-index:100;display:none;max-width:440px;background:var(--card);color:var(--fg);border:1px solid var(--accent);border-radius:10px;padding:8px 11px;box-shadow:var(--shadow);font-size:.82rem;line-height:1.45;white-space:pre-line;pointer-events:none}
 :root{--f-sleek:#0ea5e9;--f-standard:#8b5cf6;--f-large:#f97316}
 #cm-format:checked~.scroll .bar.fmt-sleek{background:var(--f-sleek)}#cm-format:checked~.scroll .bar.fmt-standard{background:var(--f-standard)}
 #cm-format:checked~.scroll .bar.fmt-large{background:var(--f-large)}
@@ -142,7 +143,7 @@ def timeline_view(problem: Problem, plan: Plan, report: Report, trace: Optional[
         parts: List[str] = []
         for blk in problem.calendar.blocks:
             if blk.line_id == line.id:
-                parts.append('<div class="block block-%s" style="%s" title="%s %s %s %s"></div>' % (
+                parts.append('<div class="block block-%s" style="%s" data-tip="%s %s %s %s"></div>' % (
                     blk.kind.value, _pos(blk.start, blk.end), _e(blk.kind.value.upper()), hour_label(blk.start, lang),
                     t["to"], hour_label(blk.end, lang)))
         for run in sorted((x for x in plan.runs if x.line_id == line.id), key=lambda x: x.start):
@@ -153,15 +154,16 @@ def timeline_view(problem: Problem, plan: Plan, report: Report, trace: Optional[
             sheet = sheet_class(problem, o.ink_sheet) if o is not None else "sheet-none"
             title = "%s · %s · %s %s %s" % (run.order_id, fmt, hour_label(run.start, lang), t["to"],
                                             hour_label(run.end, lang))
-            parts.append('<div class="bar status-%s fmt-%s %s type-%s" style="%s" title="%s">%s</div>' % (
+            parts.append('<div class="bar status-%s fmt-%s %s type-%s" style="%s" data-tip="%s" tabindex="0">%s</div>' % (
                 status.value, fmt, sheet, kind, _pos(run.start, run.end), _e(title), _e(run.order_id)))
         for c in changes:
             if c.line_id == line.id:
                 tip = [t["head"] % (c.before_id, c.after_id, c.minutes, hour_label(c.start, lang),
                                     hour_label(c.end, lang))]
                 tip += ["· " + x for x in why(c, orders.get(c.before_id), orders.get(c.after_id), t)]
-                parts.append('<div class="co%s" style="%s" title="%s"></div>' % (
-                    " est" if c.estimated else "", _pos(c.start, c.end), _e("\n".join(tip))))
+                text = _e("\n".join(tip))
+                parts.append('<div class="co%s" style="%s" data-tip="%s" tabindex="0" aria-label="%s"></div>' % (
+                    " est" if c.estimated else "", _pos(c.start, c.end), text, text))
         rows.append('<div class="row"><div class="rowname" title="%s">%s</div><div class="lane">%s</div></div>' % (
             _e("%s: %s" % (line.id, ", ".join(sorted(f.value for f in line.formats)))), _e(line.id), "".join(parts)))
 
@@ -190,3 +192,21 @@ def _changeover_list(changes, orders, t: Dict[str, str], lang: str) -> str:
     total = sum(c.minutes for c in changes) / 60
     return '<details class="colist"><summary>%s</summary><div class="scroll"><table>%s%s</table></div></details>' % (
         t["lost"] % (total, len(changes)), head, rows)
+
+
+# Shows the data-tip of what is under the mouse, or of what was tapped or focused, in a box that follows the pointer.
+# Inline and dependency-free, so the page stays a single self-contained file.
+TIP_SCRIPT = """<script>
+(function(){
+  var box=document.createElement('div');box.className='tipbox';document.body.appendChild(box);
+  function place(x,y){var w=box.offsetWidth,h=box.offsetHeight,l=Math.min(x+14,window.innerWidth-w-8),t=y+16;
+    if(t+h>window.innerHeight-8){t=y-h-12;} box.style.left=Math.max(8,l)+'px';box.style.top=Math.max(8,t)+'px';}
+  function show(el,x,y){box.textContent=el.getAttribute('data-tip');box.style.display='block';place(x,y);}
+  function hide(){box.style.display='none';}
+  document.addEventListener('mouseover',function(e){var el=e.target.closest('[data-tip]');if(el){show(el,e.clientX,e.clientY);}else{hide();}});
+  document.addEventListener('mousemove',function(e){if(box.style.display==='block'&&e.target.closest('[data-tip]')){place(e.clientX,e.clientY);}});
+  document.addEventListener('click',function(e){var el=e.target.closest('[data-tip]');if(el){var r=el.getBoundingClientRect();show(el,r.left,r.bottom);}else{hide();}});
+  document.addEventListener('focusin',function(e){var el=e.target.closest('[data-tip]');if(el){var r=el.getBoundingClientRect();show(el,r.left,r.bottom);}});
+  window.addEventListener('scroll',hide,true);
+})();
+</script>"""

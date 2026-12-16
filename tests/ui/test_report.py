@@ -231,4 +231,4 @@ def test_the_distance_card_shows_the_share_of_orders_in_a_different_place():
 
 def test_a_block_tells_its_kind_and_its_times_when_hovered():
     p = mk([f.order("A")], blocks=[Block("L1", 10.0, 20.0, BlockKind.PM)])
-    assert 'title="PM Mon 10:00 to Mon 20:00"' in render_report(p, plan(runs=[run("A", "L1", 0, 5)]))
+    assert 'data-tip="PM Mon 10:00 to Mon 20:00"' in render_report(p, plan(runs=[run("A", "L1", 0, 5)]))

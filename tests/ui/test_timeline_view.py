@@ -107,3 +107,15 @@ def test_the_tip_says_the_weights_are_estimated_only_when_they_are():
     exact = dataclasses.replace(p, weights=dataclasses.replace(p.weights, estimated=False))
     html2, _, _ = view(exact)
     assert "Pesos estimados, no medidos" not in html2
+
+
+# ---- the explanation shows on hover and on tap, not only as the browser's slow native tooltip -----------------------
+
+def test_changeovers_and_bars_carry_their_explanation_in_a_data_tip_and_can_take_focus():
+    html, _, _ = view(two_sheets())
+    co = html[html.index('<div class="co'):]
+    co = co[:co.index(">")]
+    assert 'data-tip="Cambio B → A · 55 min' in co and 'tabindex="0"' in co and " title=" not in co
+    bar = html[html.index('<div class="bar '):]
+    bar = bar[:bar.index(">")]
+    assert 'data-tip="' in bar and " title=" not in bar

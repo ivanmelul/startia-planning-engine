@@ -80,3 +80,9 @@ def test_the_english_report_has_the_same_structure():
 
 def test_links_use_the_theme_colour_so_they_read_in_dark_mode():
     assert "a{color:var(--accent)" in full()
+
+
+def test_the_report_carries_one_small_inline_script_that_shows_the_tips_and_no_external_code():
+    html = full()
+    assert html.count("<script>") == 1 and "data-tip" in html[html.index("<script>"):]
+    assert ".tipbox{" in html and " src=" not in html.lower()

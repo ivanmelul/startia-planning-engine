@@ -414,5 +414,5 @@ def render_report(problem: Problem, plan: Plan, reference: Optional[Plan] = None
         HERO_ICON, _e(title), sub)
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            "<title>%s</title><style>%s%s</style></head><body>%s%s<div class=\"wrap\">%s</div></body></html>") % (
-        lang, _e(title), CSS, timeline.TIMELINE_CSS, hero, nav, body)
+            "<title>%s</title><style>%s%s</style></head><body>%s%s<div class=\"wrap\">%s</div>%s</body></html>") % (
+        lang, _e(title), CSS, timeline.TIMELINE_CSS, hero, nav, body, timeline.TIP_SCRIPT)
