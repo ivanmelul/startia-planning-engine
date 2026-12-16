@@ -12,12 +12,12 @@ from planning.contract import (
     Priority, Problem, Tone, Weights,
 )
 
-# Lines: two dedicated per format family and two swing lines that run two formats.
+# Lines in the demo's order: two sleek, two standard, then two swing lines that run standard and large.
 LINES = (
-    Line(id="L1", formats=frozenset({Format.STANDARD})),
-    Line(id="L2", formats=frozenset({Format.STANDARD})),
-    Line(id="L3", formats=frozenset({Format.SLEEK})),
-    Line(id="L4", formats=frozenset({Format.SLEEK})),
+    Line(id="L1", formats=frozenset({Format.SLEEK})),
+    Line(id="L2", formats=frozenset({Format.SLEEK})),
+    Line(id="L3", formats=frozenset({Format.STANDARD})),
+    Line(id="L4", formats=frozenset({Format.STANDARD})),
     Line(id="L5", formats=frozenset({Format.STANDARD, Format.LARGE})),
     Line(id="L6", formats=frozenset({Format.STANDARD, Format.LARGE})),
 )
@@ -44,7 +44,7 @@ def default_weights() -> Weights:
 
 def default_calendar() -> Calendar:
     return Calendar(
-        blocks=(Block("L1", 60.0, 66.0, BlockKind.PM), Block("L5", 84.0, 96.0, BlockKind.CONVERSION)),
+        blocks=(Block("L3", 60.0, 66.0, BlockKind.PM), Block("L5", 84.0, 96.0, BlockKind.CONVERSION)),
         # L5 converts mid-week; L6 has no campaign data on purpose (it must never block a placement).
         campaigns=(CampaignSegment("L5", 0.0, 84.0, Format.STANDARD),
                    CampaignSegment("L5", 96.0, 168.0, Format.LARGE)),
