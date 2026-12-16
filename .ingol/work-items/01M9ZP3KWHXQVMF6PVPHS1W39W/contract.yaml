@@ -1,0 +1,13 @@
+schema_version: "1"
+id: 01M9ZP3KWHXQVMF6PVPHS1W39W
+objective: "One order list, the problems of the plan, cards with the final place"
+lane: standard
+affected_surfaces:
+  - "src/planning/ui/__init__.py"
+  - "src/planning/ui/cards.py"
+  - "src/planning/ui/views.py"
+  - "tests/ui/test_views.py"
+  - ".ingol/work-items/01M9ZP3KWHXQVMF6PVPHS1W39W/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

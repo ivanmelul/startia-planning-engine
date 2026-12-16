@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 from html import escape
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
-from planning.contract import Problem
+from planning.contract import Plan, Problem
+from planning.evaluation import Report
 from planning.explain import CandidateTrace, Decision, QueueItem, Trace
 
 from .narrative import explain_decision
 from .timefmt import hour_label
+from .views import pushed_by
 
 SHOWN_VALID = 8
 SHOWN_REJECTED = 6
@@ -31,6 +33,12 @@ TEXT: Dict[str, Dict[str, str]] = {
         "st_win": "Ganadora", "st_valid": "Válida (n.º %d)",
         "st_ship": "Descartada: terminaría %s y despacha %s", "st_campaign": "Descartada: %s rompe la campaña de %s",
         "more": "… y %d posiciones más",
+        "final": "→ %s · posición %d de %d · termina %s · %s", "final_unassigned": "→ Sin asignar · %s",
+        "final_rolled": "→ Pasado a la semana siguiente",
+        "w_good": "Bien", "w_warn": "Atención", "w_critical": "Crítico", "w_rolled": "Pasado",
+        "h_placed": "Al colocarse (paso %d)", "h_after": "Después de colocarse",
+        "pushed": "paso %d: %s se metió delante → pasó de terminar %s a %s", "pushed_late": " · quedó tarde",
+        "nobody": "Nadie la movió después.",
         "note": "Nivel de servicio: el de la semana completa simulada con el pedido en esa posición. Al principio es "
                 "bajo porque los pedidos que todavía no se colocaron cuentan como no cumplidos. Tinta, tono, barniz y "
                 "categoría suman las violaciones de esa regla en toda la semana simulada: menos es mejor.",
@@ -52,6 +60,12 @@ TEXT: Dict[str, Dict[str, str]] = {
         "st_win": "Winner", "st_valid": "Valid (no. %d)",
         "st_ship": "Discarded: would finish %s and ships %s", "st_campaign": "Discarded: %s breaks the campaign of %s",
         "more": "… and %d more positions",
+        "final": "→ %s · position %d of %d · ends %s · %s", "final_unassigned": "→ Unassigned · %s",
+        "final_rolled": "→ Rolled to next week",
+        "w_good": "Good", "w_warn": "Attention", "w_critical": "Critical", "w_rolled": "Rolled",
+        "h_placed": "When it was placed (step %d)", "h_after": "After it was placed",
+        "pushed": "step %d: %s went in front → it went from ending %s to %s", "pushed_late": " · it became late",
+        "nobody": "Nobody moved it afterwards.",
         "note": "Service level: that of the whole simulated week with the order in that position. It starts low because "
                 "orders not yet placed count as not met. Ink, tone, varnish and category add up that rule's "
                 "violations over the whole simulated week: fewer is better.",
@@ -150,15 +164,42 @@ def _candidates_table(d: Decision, t: Dict[str, str], lang: str) -> str:
         head, "".join(rows), t["note"])
 
 
-def order_cards(trace: Trace, problem: Problem, lang: str = "es") -> str:
+def _final(d: Decision, plan: Plan, report: Report, t: Dict[str, str], lang: str) -> str:
+    run = next((r for r in plan.runs if r.order_id == d.order_id), None)
+    if run is None:
+        return t["final_rolled"] if d.order_id in plan.rolled else t["final_unassigned"] % t["w_critical"]
+    line = sorted((r for r in plan.runs if r.line_id == run.line_id), key=lambda r: r.start)
+    pos = [r.order_id for r in line].index(d.order_id) + 1
+    return t["final"] % (run.line_id, pos, len(line), hour_label(run.end, lang),
+                         t["w_" + report.statuses[d.order_id].value])
+
+
+def _history(oid: str, pushes, t: Dict[str, str], lang: str) -> str:
+    items = pushes.get(oid, [])
+    if not items:
+        return '<p class="mute">%s</p>' % t["nobody"]
+    lis = []
+    for step, who, x in items:
+        text = t["pushed"] % (step, _e(who), hour_label(x.old_end, lang), hour_label(x.new_end, lang))
+        lis.append('<li class="pushed%s">%s%s</li>' % (" late" if x.newly_late else "", text,
+                                                       t["pushed_late"] if x.newly_late else ""))
+    return '<ol class="history">%s</ol>' % "".join(lis)
+
+
+def order_cards(trace: Trace, problem: Problem, lang: str = "es", plan: Optional[Plan] = None,
+                report: Optional[Report] = None) -> str:
     t = _t(lang)
+    pushes = pushed_by(trace)
     out: List[str] = []
     for seq, d in enumerate(trace.decisions, 1):
         ex = explain_decision(d, problem, trace.rule_order, lang)
         steps = "".join("<li>%s</li>" % _e(s) for s in ex.steps)
+        headline = _final(d, plan, report, t, lang) if plan is not None and report is not None else ex.headline
+        placed = '<h4>%s</h4><p class="mute">%s</p>' % (t["h_placed"] % seq, _e(ex.headline))
+        after = "<h4>%s</h4>%s" % (t["h_after"], _history(d.order_id, pushes, t, lang))
         out.append(
             '<details class="why" id="why-%s"><summary><span class="seq">%d</span><b>%s</b>'
-            '<span class="chip out-%s">%s</span><span class="headline">%s</span></summary>%s<ol class="steps">%s</ol>%s'
-            "</details>" % (_e(d.order_id), seq, _e(d.order_id), d.outcome, t["out_" + d.outcome], _e(ex.headline),
-                            _funnel(d, t), steps, _candidates_table(d, t, lang)))
+            '<span class="chip out-%s">%s</span><span class="headline">%s</span></summary>%s%s<ol class="steps">%s</ol>%s%s'
+            "</details>" % (_e(d.order_id), seq, _e(d.order_id), d.outcome, t["out_" + d.outcome], _e(headline),
+                            placed, _funnel(d, t), steps, _candidates_table(d, t, lang), after))
     return "".join(out)
