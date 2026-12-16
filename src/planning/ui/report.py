@@ -13,7 +13,7 @@ from typing import Callable, Dict, List, Mapping, Optional
 from planning.contract import WEEK_HOURS, InkSheet, OrderType, Plan, Problem
 from planning.evaluation import Band, Report, Status, distance, evaluate, meets_baseline
 
-DAYS = {"en": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), "es": ("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")}
+from .timefmt import DAYS, hour_label
 
 TEXT: Dict[str, Dict[str, str]] = {
     "en": {
@@ -26,7 +26,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "h_timeline": "Timeline",
         "legend": "Bars: green good · amber attention (6 h of slack or less) · red late. Hatched: planned downtime. "
                   "Hover or tap a bar for its times. Swipe sideways to see the whole week.",
-        "to": "to", "week_suffix": " (+%dw)", "ships": "ships",
+        "to": "to", "ships": "ships",
         "h_constraints": "Hard constraints", "no_violations": "No hard-constraint violations.",
         "h_after_week": "Runs that end after the week", "h_unassigned": "Unassigned",
         "h_rolled": "Rolled to next week", "h_orders": "Orders",
@@ -81,7 +81,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "h_timeline": "Línea de tiempo",
         "legend": "Barras: verde bien · ámbar atención (6 h de holgura o menos) · rojo tarde. Rayado: parada programada. "
                   "Pasá el mouse o tocá una barra para ver sus horarios. Deslizá hacia los costados para ver toda la semana.",
-        "to": "a", "week_suffix": " (+%d sem)", "ships": "despacho",
+        "to": "a", "ships": "despacho",
         "h_constraints": "Restricciones duras", "no_violations": "Sin violaciones de restricciones duras.",
         "h_after_week": "Corridas que terminan después de la semana", "h_unassigned": "Sin asignar",
         "h_rolled": "Pasados a la semana siguiente", "h_orders": "Pedidos",
@@ -158,22 +158,6 @@ def _t(lang: str) -> Dict[str, str]:
     if lang not in TEXT:
         raise ValueError("unknown language %r (use one of %s)" % (lang, ", ".join(sorted(TEXT))))
     return TEXT[lang]
-
-
-def hour_label(hour: float, lang: str = "en") -> str:
-    """Hours from Monday 00:00 as a weekday and a clock time; the week ends at 'Sun 24:00'."""
-    t, days = _t(lang), DAYS[lang]
-    if hour == WEEK_HOURS:
-        return "%s 24:00" % days[6]
-    day = int(hour // 24)
-    rem = hour - day * 24
-    hh, mm = int(rem), int(round((rem - int(rem)) * 60))
-    if mm == 60:
-        hh, mm = hh + 1, 0
-    if hh == 24:
-        day, hh = day + 1, 0
-    weeks = day // 7
-    return "%s %02d:%02d%s" % (days[day % 7], hh, mm, t["week_suffix"] % weeks if weeks else "")
 
 
 def _pos(start: float, end: float) -> str:
