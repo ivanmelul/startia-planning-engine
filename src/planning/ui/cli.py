@@ -23,7 +23,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = ap.parse_args(argv)
 
     problem = generate(seed=args.seed, n_orders=args.orders)
-    plan = GreedyEngine().plan(problem)
+    plan, trace = GreedyEngine().plan_with_trace(problem)
 
     def sheet_changeover(a: InkSheet, b: InkSheet) -> float:
         """Minutes to go from sheet a to sheet b on the same can size, using the engine's own rule."""
@@ -35,6 +35,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     title = "%s (seed %d)" % (TEXT[args.lang]["title"], args.seed)
     with open(args.out, "w", encoding="utf-8") as fh:
         fh.write(render_report(problem, plan, title=title, lang=args.lang, changeover_minutes=sheet_changeover,
-                                 sheet_labels={s: "S%d" % (i + 1) for i, s in enumerate(SHEETS)}))
+                                 sheet_labels={s: "S%d" % (i + 1) for i, s in enumerate(SHEETS)}, trace=trace))
     print("wrote %s" % args.out)
     return 0

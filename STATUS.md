@@ -21,7 +21,7 @@ Cómo registrar una respuesta: una rama nueva, el cambio en el documento y un PR
 ## Qué sigue
 
 1. Acordar con el director los criterios de `docs/piloto-ingol.md`.
-2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9) y trabajo 3 (datos sintéticos, PR #10). Trabajo 4, motor de referencia (greedy): tiempos y cambios (PR #11), búsqueda y desalojo (PR #12) y el motor completo con sugerir y auto-fill (este PR). Trabajo 5, evaluador de planes (PR #14). Trabajo 6, informe HTML del plan (PR #15), ahora en español con los datos de entrada, la matriz de cambios y una guía de lectura (este PR): `python -m planning.ui --seed 2 --out plan.html` (`--lang en` para inglés). Pendiente del trabajo 4: comparar contra el greedy original de la demo (arnés aparte).
+2. Hecho: trabajo 1 (zonas, PR #7) y trabajo 2 (contrato y modelo, PR #8 y #9) y trabajo 3 (datos sintéticos, PR #10). Trabajo 4, motor de referencia (greedy): tiempos y cambios (PR #11), búsqueda y desalojo (PR #12) y el motor completo con sugerir y auto-fill (este PR). Trabajo 5, evaluador de planes (PR #14). Trabajo 6, informe HTML del plan (PR #15), ahora en español con los datos de entrada, la matriz de cambios y una guía de lectura (PR #16). El informe ahora explica por qué cada pedido quedó donde quedó: la cola, una tarjeta por pedido con las posiciones que probó y por qué ganó una, y toda la lógica del motor (PR #17 a #21; pieza `explain` aprobada en la arquitectura): `python -m planning.ui --seed 2 --out plan.html` (`--lang en` para inglés). Pendiente del trabajo 4: comparar contra el greedy original de la demo (arnés aparte).
 
 ## Qué está bloqueado
 
