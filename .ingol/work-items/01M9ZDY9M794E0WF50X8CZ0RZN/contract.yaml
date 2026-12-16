@@ -1,0 +1,12 @@
+schema_version: "1"
+id: 01M9ZDY9M794E0WF50X8CZ0RZN
+objective: "Add the whole-logic section of the reference engine"
+lane: standard
+affected_surfaces:
+  - "src/planning/ui/__init__.py"
+  - "src/planning/ui/logic.py"
+  - "tests/ui/test_logic.py"
+  - ".ingol/work-items/01M9ZDY9M794E0WF50X8CZ0RZN/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

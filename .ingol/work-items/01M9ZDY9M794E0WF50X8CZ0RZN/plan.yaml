@@ -1,0 +1,13 @@
+schema_version: "1"
+work_item: 01M9ZDY9M794E0WF50X8CZ0RZN
+status: approved
+next_gate: integrate
+owner: "Ivan Melul"
+executor: "criterio"
+branch: "feat/explain-logic"
+steps:
+  - implement
+evaluations:
+  - criterion: AC01
+    method: deterministic
+    control: "The project's CI passes on the pull request."
