@@ -154,3 +154,39 @@ def test_simulate_sums_the_rule_metrics_over_every_line():
     ctx = _ctx([_o("A", SHEETS[0]), _o("B", SHEETS[3]), _o("C", SHEETS[3])])
     sim = simulate(ctx, {"L1": ["A", "B", "C"]}, backlog_len=0)
     assert sim.metrics["ink_family"] == 3 and sim.metrics["category"] == 1
+
+
+# ---- what each changeover is made of, and when it happens (for the explanation, not for the decision) -----------------
+
+def test_a_changeover_lists_its_parts_with_their_minutes():
+    r = co(_o("A", SHEETS[0]), _o("B", SHEETS[3]))       # 3 stations, inner coat, dark -> light, category
+    assert r.parts == (("baseline", 1, 30.0), ("ink_family", 3, 30.0), ("inner_coat", 1, 15.0),
+                       ("category", 1, 60.0), ("tone", 1, 0.0))
+    assert sum(m for _, _, m in r.parts) == pytest.approx(r.hours * 60)
+
+
+def test_varnish_and_can_size_are_parts_too():
+    r = co(_o("A", SHEETS[0], Format.STANDARD), _o("B", SHEETS[2], Format.LARGE))
+    assert r.parts == (("baseline", 1, 30.0), ("ink_family", 1, 10.0), ("varnish", 1, 15.0), ("size", 1, 45.0))
+
+
+def test_identical_orders_have_only_the_baseline_part_and_the_first_order_has_none():
+    assert co(_o("A", SHEETS[0]), _o("B", SHEETS[0])).parts == (("baseline", 1, 30.0),)
+    assert co(None, _o("A", SHEETS[0])).parts == ()
+
+
+@pytest.mark.parametrize("a,b,key,minutes", [
+    (Format.STANDARD, Format.STANDARD, "estimated_same_format", 30.0),
+    (Format.STANDARD, Format.SLEEK, "estimated_same_size", 45.0),
+    (Format.STANDARD, Format.LARGE, "estimated_other_size", 120.0)])
+def test_a_coarse_estimate_is_a_single_part_that_says_which_estimate(a, b, key, minutes):
+    r = co(_o("A", None, a), _o("B", SHEETS[0], b))
+    assert r.parts == ((key, 1, minutes),)
+
+
+def test_the_layout_records_when_each_changeover_starts_and_ends_even_when_pushed_past_a_block():
+    ctx = _ctx([_o("A", SHEETS[0], hours=10), _o("B", SHEETS[0], hours=4)],
+               blocks=[Block("L1", 10.0, 12.0, BlockKind.PM)])
+    lay = layout_line(ctx, "L1", ["A", "B"])
+    (before, after, change, start, end), = lay.changeovers
+    assert (before, after, start, end) == ("A", "B", 12.0, 12.5) and change.hours == pytest.approx(0.5)

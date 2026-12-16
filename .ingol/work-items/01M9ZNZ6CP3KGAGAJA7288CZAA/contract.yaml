@@ -1,0 +1,16 @@
+schema_version: "1"
+id: 01M9ZNZ6CP3KGAGAJA7288CZAA
+objective: "Report changeover time and parts in the trace"
+lane: standard
+affected_surfaces:
+  - "odd/tasks/report-v3.md"
+  - "src/planning/engines/greedy/engine.py"
+  - "src/planning/engines/greedy/timeline.py"
+  - "src/planning/explain/__init__.py"
+  - "src/planning/explain/model.py"
+  - "tests/greedy/test_timeline.py"
+  - "tests/greedy/test_trace.py"
+  - ".ingol/work-items/01M9ZNZ6CP3KGAGAJA7288CZAA/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."

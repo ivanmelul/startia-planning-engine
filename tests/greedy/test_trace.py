@@ -246,3 +246,28 @@ def test_the_replenishment_queue_records_its_own_sort_values():
     p = mk([o("R", ship=400, otype=OrderType.REPLENISHMENT, prio=Priority.B)], [line("L1", STD)])
     queues = dict(E.plan_with_trace(p)[1].queues)
     assert queues["replenishment"][0].sort_values == (("priority", "B"), ("ship_hour", 400.0))
+
+
+# ---- the changeovers of the final plan, in the trace -------------------------------------------------------------------
+
+def test_the_trace_lists_every_changeover_of_the_final_plan_with_its_time_and_parts():
+    _, t = E.plan_with_trace(scenarios.conflicting_pair())
+    (c,) = t.changeovers
+    assert (c.line_id, c.before_id, c.after_id, c.start, c.end, c.minutes) == ("L1", "P2", "P1", 20.0, 20.5, 30.0)
+    assert c.parts == (("baseline", 1, 30.0),) and c.estimated is True        # synthetic weights are estimated
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_the_traced_changeovers_are_exactly_the_plans_changeovers(seed):
+    p = generate(seed=seed)
+    plan, t = E.plan_with_trace(p)
+    assert [(c.line_id, c.before_id, c.after_id, c.minutes) for c in t.changeovers] == \
+        [(c.line_id, c.before_id, c.after_id, c.minutes) for c in plan.changeovers]
+    runs = {r.order_id: r for r in plan.runs}
+    for c in t.changeovers:
+        assert runs[c.before_id].end <= c.start and c.end <= runs[c.after_id].start + 1e-9
+
+
+def test_without_a_trace_request_the_plan_has_no_trace_and_is_unchanged():
+    p = generate(seed=2)
+    assert E.plan(p) == E.plan_with_trace(p)[0]

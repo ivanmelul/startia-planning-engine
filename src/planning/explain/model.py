@@ -70,9 +70,23 @@ class Decision:
 
 
 @dataclass(frozen=True)
+class ChangeoverTrace:
+    """One changeover of the final plan: when it happens and what it is made of."""
+    line_id: str
+    before_id: str
+    after_id: str
+    start: float
+    end: float
+    minutes: float
+    parts: Tuple[Tuple[str, int, float], ...]   # (what, how many, minutes), e.g. ("varnish", 1, 15.0)
+    estimated: bool
+
+
+@dataclass(frozen=True)
 class Trace:
     engine: str
     initial_queue: Tuple[QueueItem, ...]
     queues: Tuple[Tuple[str, Tuple[QueueItem, ...]], ...]
     decisions: Tuple[Decision, ...]
     rule_order: Tuple[str, ...]
+    changeovers: Tuple[ChangeoverTrace, ...] = ()

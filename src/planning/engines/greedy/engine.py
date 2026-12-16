@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 
 from planning.contract import Changeover, OrderType, Plan, Problem, Run, Suggestion
-from planning.explain import CandidateTrace, Decision, Displacement, QueueItem, Trace
+from planning.explain import CandidateTrace, ChangeoverTrace, Decision, Displacement, QueueItem, Trace
 
 from . import search
 from .search import Rules, State, Worst
@@ -26,7 +26,7 @@ def _to_plan(rules: Rules, st: State) -> Plan:
     for line_id in rules.lines:
         lay = layout_line(rules.ctx, line_id, st.schedule[line_id])
         runs.extend(Run(oid, line_id, lay.starts[oid], lay.ends[oid]) for oid in st.schedule[line_id])
-        for before, after, co in lay.changeovers:
+        for before, after, co, _, _ in lay.changeovers:
             changeovers.append(Changeover(line_id, before, after, co.hours * 60, _reasons(co.metrics, co.estimated),
                                           co.estimated or rules.ctx.weights.estimated))
     return Plan(runs=tuple(runs), changeovers=tuple(changeovers), unassigned=tuple(st.backlog),
@@ -121,6 +121,15 @@ def _autofill(rules: Rules, st: State, rec: Optional[_Recorder] = None) -> None:
         st.schedule[placement.line] = list(placement.ids)
 
 
+def _changeover_trace(rules: Rules, st: State) -> Tuple[ChangeoverTrace, ...]:
+    out: List[ChangeoverTrace] = []
+    for line_id in rules.lines:
+        for before, after, co, start, end in layout_line(rules.ctx, line_id, st.schedule[line_id]).changeovers:
+            out.append(ChangeoverTrace(line_id, before, after, start, end, co.hours * 60, co.parts,
+                                       co.estimated or rules.ctx.weights.estimated))
+    return tuple(out)
+
+
 class GreedyEngine:
     """Implements the engine contract (`planning.contract.Engine`)."""
 
@@ -140,7 +149,7 @@ class GreedyEngine:
         _autofill(rules, st, rec)
         trace = None if rec is None else Trace(
             "greedy", _items(rules, backlog, ("ship_hour", "priority")), tuple(rec.queues), tuple(rec.decisions),
-            rules.rule_order)
+            rules.rule_order, _changeover_trace(rules, st))
         return _to_plan(rules, st), trace
 
     def autofill(self, problem: Problem, plan: Plan) -> Plan:
