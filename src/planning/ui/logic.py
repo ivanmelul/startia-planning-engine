@@ -133,7 +133,7 @@ TEXT: Dict[str, Dict[str, str]] = {
 }
 
 
-def logic_section(weights: Weights, lang: str = "es") -> str:
+def logic_section(weights: Weights, lang: str = "es", with_title: bool = True) -> str:
     if lang not in TEXT:
         raise ValueError("unknown language %r (use one of %s)" % (lang, ", ".join(sorted(TEXT))))
     t, n = TEXT[lang], NARRATIVE[lang]
@@ -151,7 +151,7 @@ def logic_section(weights: Weights, lang: str = "es") -> str:
         t["l6a"], t["l6b"] % rules, t["l6c"], t["l6d"], t["l6e"])
     defects = "<ul>%s</ul>" % "".join('<li class="defect">%s</li>' % t["d%d" % i] for i in range(1, 7))
     parts = [
-        "<h2>%s</h2><p>%s</p>" % (t["title"], t["intro"]),
+        ("<h2>%s</h2>" % t["title"] if with_title else "") + "<p>%s</p>" % t["intro"],
         step(t["h1"], "<p>%s</p>" % t["p1"]), step(t["h2"], "<p>%s</p>" % t["p2"]),
         step(t["h3"], "<p>%s</p>" % t["p3"]), step(t["h4"], four), step(t["h5"], "<p>%s</p>" % t["p5"]),
         step(t["h6"], six), step(t["h7"], "<p>%s</p>" % t["p7"]), step(t["h8"], "<p>%s</p>" % t["p8"]),

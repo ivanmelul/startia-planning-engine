@@ -21,10 +21,6 @@ TEXT: Dict[str, Dict[str, str]] = {
         "flow2": "Probar posiciones", "flow2d": "Cada línea que admite el formato × cada hueco; se simula la semana",
         "flow3": "Descartar", "flow3d": "Si termina después de su despacho o rompe una campaña",
         "flow4": "Elegir", "flow4d": "Mayor nivel de servicio; después reglas, línea y fin más temprano",
-        "h_queues": "La cola de colocación",
-        "q_initial": "Cola inicial (por despacho y prioridad)", "q_customers": "Clientes (por prioridad y despacho)",
-        "q_replenishment": "Reposiciones (por prioridad y despacho)", "empty": "Vacía",
-        "sv_priority": "prioridad %s", "sv_ship": "despacho %s",
         "out_placed": "Colocado", "out_unassigned": "Sin asignar", "out_rolled": "Pasado",
         "f_tried_one": "%d probada", "f_tried_many": "%d probadas", "f_rej_one": "%d descartada",
         "f_rej_many": "%d descartadas", "f_valid_one": "%d válida", "f_valid_many": "%d válidas", "f_win": "1 ganadora",
@@ -48,10 +44,6 @@ TEXT: Dict[str, Dict[str, str]] = {
         "flow2": "Try positions", "flow2d": "Every line that admits the format × every gap; the week is simulated",
         "flow3": "Discard", "flow3d": "If it finishes after its ship date or breaks a campaign",
         "flow4": "Choose", "flow4d": "Highest service level; then rules, line and earliest finish",
-        "h_queues": "The placement queue",
-        "q_initial": "Initial queue (by ship date and priority)", "q_customers": "Customers (by priority and ship date)",
-        "q_replenishment": "Replenishments (by priority and ship date)", "empty": "Empty",
-        "sv_priority": "priority %s", "sv_ship": "ships %s",
         "out_placed": "Placed", "out_unassigned": "Unassigned", "out_rolled": "Rolled",
         "f_tried_one": "%d tried", "f_tried_many": "%d tried", "f_rej_one": "%d discarded",
         "f_rej_many": "%d discarded", "f_valid_one": "%d valid", "f_valid_many": "%d valid", "f_win": "1 winner",
@@ -88,30 +80,6 @@ def flow(lang: str = "es") -> str:
     steps = "".join('<div class="flow-step"><span class="n">%d</span><b>%s</b><span>%s</span></div>' % (
         i, t["flow%d" % i], t["flow%dd" % i]) for i in range(1, 5))
     return '<div class="flow">%s</div>' % steps
-
-
-def _sort_values(values: Tuple[Tuple[str, object], ...], t: Dict[str, str], lang: str) -> str:
-    out = []
-    for name, value in values:
-        out.append(t["sv_priority"] % value if name == "priority" else t["sv_ship"] % hour_label(float(value), lang))
-    return " · ".join(out)
-
-
-def _queue(title: str, items: Sequence[QueueItem], t: Dict[str, str], lang: str) -> str:
-    if not items:
-        return '<div class="queue-box"><h3>%s</h3><p class="mute">%s</p></div>' % (title, t["empty"])
-    lis = "".join('<li><b>%s</b><span>%s</span></li>' % (_e(q.order_id), _sort_values(q.sort_values, t, lang))
-                  for q in items)
-    return '<div class="queue-box"><h3>%s</h3><ol class="queue">%s</ol></div>' % (title, lis)
-
-
-def queues_section(trace: Trace, problem: Problem, lang: str = "es") -> str:
-    t = _t(lang)
-    named = dict(trace.queues)
-    boxes = [_queue(t["q_initial"], trace.initial_queue, t, lang),
-             _queue(t["q_customers"], named.get("customers", ()), t, lang),
-             _queue(t["q_replenishment"], named.get("replenishment", ()), t, lang)]
-    return '<div class="queues">%s</div>' % "".join(boxes)
 
 
 def _plural(n: int, one: str, many: str) -> str:

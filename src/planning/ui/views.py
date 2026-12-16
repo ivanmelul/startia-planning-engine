@@ -139,23 +139,24 @@ def order_list(problem: Problem, plan: Plan, report: Report, trace: Optional[Tra
     runs = {r.order_id: r for r in plan.runs}
     rolled = set(plan.rolled)
     head = "<tr>%s</tr>" % "".join("<th>%s</th>" % t[k] for k in (
-        "th_n", "th_order", "th_type", "th_prio", "th_format", "th_sheet", "th_inks", "th_coat", "th_varnish",
-        "th_cat", "th_run", "th_ship", "th_line", "th_start", "th_end", "th_slack", "th_status"))
+        "th_n", "th_order", "th_status", "th_type", "th_prio", "th_format", "th_sheet", "th_inks", "th_coat",
+        "th_varnish", "th_cat", "th_run", "th_ship", "th_line", "th_start", "th_end", "th_slack"))
     rows: List[str] = []
     for n, oid in enumerate(order_ids, 1):
         o = by_id[oid]
         name = '<a href="#why-%s">%s</a>' % (_e(oid), _e(oid)) if trace is not None else _e(oid)
         run = runs.get(oid)
         if run is not None:
-            status = report.statuses[oid]
-            result = "<td>%s</td><td>%s</td><td>%s</td><td>%.1f</td><td><span class=\"chip st-%s\">%s</span></td>" % (
-                _e(run.line_id), hour_label(run.start, lang), hour_label(run.end, lang), o.ship_hour - run.end,
-                status.value, _status_word(status, t))
+            st = report.statuses[oid]
+            word, css = _status_word(st, t), st.value
+            result = "<td>%s</td><td>%s</td><td>%s</td><td>%.1f</td>" % (
+                _e(run.line_id), hour_label(run.start, lang), hour_label(run.end, lang), o.ship_hour - run.end)
         else:
             word, css = (t["rolled"], "rolled") if oid in rolled else (t["unassigned"], "critical")
-            result = '<td colspan="4">—</td><td><span class="chip st-%s">%s</span></td>' % (css, word)
-        rows.append('<tr class="ord fmt-%s t-%s" id="row-%s"><td>%d</td><td><b>%s</b></td>%s%s</tr>' % (
-            o.format.value, o.type.value, _e(oid), n, name, _order_cells(o, labels, problem, t, lang), result))
+            result = '<td colspan="4">—</td>'
+        status = '<td><span class="chip st-%s">%s</span></td>' % (css, word)
+        rows.append('<tr class="ord fmt-%s t-%s" id="row-%s"><td>%d</td><td><b>%s</b></td>%s%s%s</tr>' % (
+            o.format.value, o.type.value, _e(oid), n, name, status, _order_cells(o, labels, problem, t, lang), result))
     return '<p class="note-line">%s</p><div class="scroll"><table class="orders">%s%s</table></div>' % (
         t["list_note"], head, "".join(rows))
 

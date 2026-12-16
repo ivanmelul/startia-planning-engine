@@ -43,16 +43,6 @@ def test_the_flow_has_four_numbered_steps():
     assert html.count('class="flow-step"') == 4 and "Ordenar la cola" in html and "Elegir" in html
 
 
-def test_the_queues_are_listed_with_their_sort_values():
-    p = scenarios.replenishment_vs_customer()
-    _, t = traced(p)
-    html = cards.queues_section(t, p, "es")
-    assert "Cola inicial" in html and "Clientes" in html and "Reposiciones" in html
-    assert "C1" in html and "R1" in html and "prioridad A" in html and "despacho Mar 06:00" in html
-
-
-# ---- a card per order ----------------------------------------------------------------------------------------------------
-
 def test_every_order_gets_a_card_with_its_headline_and_its_reasoning():
     p = scenarios.conflicting_pair()
     _, t = traced(p)
@@ -120,7 +110,7 @@ def test_with_a_trace_the_report_gains_the_story_sections_and_a_navigation_bar()
     p = scenarios.conflicting_pair()
     plan, t = traced(p)
     html = render_report(p, plan, lang="es", trace=t)
-    for anchor in ("resumen", "cola", "porque", "logica", "datos"):
+    for anchor in ("resumen", "problemas", "linea", "pedidos", "porque", "logica", "datos"):
         assert 'id="%s"' % anchor in html and 'href="#%s"' % anchor in html, anchor
     assert "Por qué quedó cada pedido ahí" in html and "Cómo decide el motor" in html
 
@@ -223,12 +213,6 @@ def test_cards_are_numbered_in_placement_order_starting_at_one():
     assert '<span class="seq">1</span><b>P1</b>' in html and '<span class="seq">2</span><b>P2</b>' in html
 
 
-def test_an_empty_queue_says_it_is_empty():
-    p = scenarios.conflicting_pair()
-    _, t = traced(p)
-    assert "Vacía" in cards.queues_section(t, p, "es")                # there is no replenishment in this week
-
-
 def test_the_hero_names_the_engine_the_trace_came_from_and_stays_generic_without_one():
     p = scenarios.conflicting_pair()
     plan, t = traced(p)
@@ -250,7 +234,7 @@ def test_replenishment_bars_are_marked_and_the_lines_show_their_formats():
     p = scenarios.replenishment_vs_customer()
     plan, _ = traced(p)
     html = render_report(p, plan, lang="es")
-    assert 'class="bar status-good type-replenishment"' in html and 'class="bar status-good type-customer"' in html
+    assert "type-replenishment\"" in html and "type-customer\"" in html
     assert 'title="L1: standard"' in html
-    assert "Borde punteado: pedido de reposición." in html
-    assert "Dashed edge: replenishment order." in render_report(p, plan, lang="en")
+    assert "Borde punteado: reposición." in html
+    assert "Dashed edge: replenishment." in render_report(p, plan, lang="en")

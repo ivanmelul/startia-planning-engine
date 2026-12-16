@@ -93,3 +93,29 @@ def test_ids_are_escaped_in_the_changeover_tips():
     p = Problem((a, b), (Line("L1", frozenset({STD})),), Calendar(), default_weights())
     html, _, _ = view(p)
     assert "<i>a</i>" not in html and "&lt;i&gt;a&lt;/i&gt;" in html
+
+
+def test_each_changeover_is_drawn_once_on_its_own_line():
+    html, plan, trace = view(generate(seed=2))
+    assert html.count('<div class="co') == len(trace.changeovers)
+
+
+def test_the_tip_says_the_weights_are_estimated_only_when_they_are():
+    p = two_sheets()
+    html, _, _ = view(p)
+    assert "Pesos estimados, no medidos" in html
+    exact = dataclasses.replace(p, weights=dataclasses.replace(p.weights, estimated=False))
+    html2, _, _ = view(exact)
+    assert "Pesos estimados, no medidos" not in html2
+
+
+# ---- the explanation shows on hover and on tap, not only as the browser's slow native tooltip -----------------------
+
+def test_changeovers_and_bars_carry_their_explanation_in_a_data_tip_and_can_take_focus():
+    html, _, _ = view(two_sheets())
+    co = html[html.index('<div class="co'):]
+    co = co[:co.index(">")]
+    assert 'data-tip="Cambio B → A · 55 min' in co and 'tabindex="0"' in co and " title=" not in co
+    bar = html[html.index('<div class="bar '):]
+    bar = bar[:bar.index(">")]
+    assert 'data-tip="' in bar and " title=" not in bar

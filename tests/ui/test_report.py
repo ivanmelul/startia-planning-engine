@@ -65,7 +65,7 @@ def test_blocked_windows_are_drawn_with_their_own_class_and_position():
 def test_unassigned_and_rolled_orders_are_listed_by_id():
     p = mk([f.order("U1"), f.order("R1")])
     html = render_report(p, plan(unassigned=["U1"], rolled=["R1"]))
-    assert "Unassigned" in html and "U1" in html and "Rolled to next week" in html and "R1" in html
+    assert "Unassigned orders" in html and "U1" in html and "Replenishments rolled to next week" in html and "R1" in html
 
 
 def test_an_order_table_gives_the_times_in_words_and_the_slack():
@@ -81,7 +81,7 @@ def test_violations_are_listed_when_the_plan_breaks_a_hard_constraint():
 
 
 def test_a_clean_plan_says_so():
-    assert "No hard-constraint violations" in render_report(*_good())
+    assert "No hard-constraint problems" in render_report(*_good())
 
 
 def test_the_estimated_note_appears_only_when_an_input_is_a_guess():
@@ -202,7 +202,7 @@ def test_bars_sit_in_a_lane_that_leaves_room_for_the_line_name():
 
 def test_the_status_is_the_second_column_so_it_stays_visible_on_a_phone():
     html = render_report(*_good())
-    assert html.index("<th>Order</th><th>Status</th><th>Line</th>") > 0
+    assert html.index("<th>Order</th><th>Status</th><th>Type</th>") > 0
 
 
 def test_the_timeline_says_it_can_be_swiped():
@@ -231,4 +231,4 @@ def test_the_distance_card_shows_the_share_of_orders_in_a_different_place():
 
 def test_a_block_tells_its_kind_and_its_times_when_hovered():
     p = mk([f.order("A")], blocks=[Block("L1", 10.0, 20.0, BlockKind.PM)])
-    assert 'title="PM Mon 10:00 to Mon 20:00"' in render_report(p, plan(runs=[run("A", "L1", 0, 5)]))
+    assert 'data-tip="PM Mon 10:00 to Mon 20:00"' in render_report(p, plan(runs=[run("A", "L1", 0, 5)]))

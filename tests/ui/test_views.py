@@ -161,3 +161,34 @@ def test_an_order_nobody_moved_says_so():
 def test_cards_still_work_without_the_plan():
     plan, trace, rep, p = week2()
     assert 'id="why-O019"' in cards.order_cards(trace, p, "es")
+
+
+# ---- what the first mutation round left loose ---------------------------------------------------------------------
+
+def test_a_rolled_replenishment_says_rolled_in_the_list():
+    o = dataclasses.replace(f.order("R", fmt=LARGE, ship=400), type=OrderType.REPLENISHMENT)
+    p = Problem((o,), (Line("L1", frozenset({STD})),), Calendar(), default_weights())
+    plan, trace, rep = run_all(p)
+    row = views.order_list(p, plan, rep, trace, "es")
+    assert 'class="chip st-rolled">Pasado<' in row and "Sin asignar" not in row
+
+
+def test_different_ink_sheets_get_different_colours_and_the_same_sheet_the_same_one():
+    a = dataclasses.replace(f.order("A"), ink_sheet=SHEETS[0])
+    b = dataclasses.replace(f.order("B"), ink_sheet=SHEETS[1])
+    c = dataclasses.replace(f.order("C"), ink_sheet=SHEETS[0])
+    p = Problem((a, b, c), (Line("L1", frozenset({STD})),), Calendar(), default_weights())
+    assert views.sheet_class(p, SHEETS[0]) == "sheet-0" and views.sheet_class(p, SHEETS[1]) == "sheet-1"
+    assert views.sheet_class(p, None) == "sheet-none"
+
+
+def test_the_hours_late_are_positive_and_follow_the_ship_date():
+    plan, trace, rep, p = week2()
+    assert "despacho Mié 22:00 · 152.0 h tarde" in views.problems_panel(p, plan, rep, trace, "es")
+
+
+def test_the_card_says_the_final_position_in_its_line():
+    plan, trace, rep, p = week2()
+    html = cards.order_cards(trace, p, "es", plan=plan, report=rep)
+    card = html[html.index('id="why-O019"'):]
+    assert "posición 8 de 8" in card[:card.index("</summary>")]
