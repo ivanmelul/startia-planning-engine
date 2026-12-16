@@ -1,0 +1,7 @@
+{
+  "id": "buena-sin-decisiones",
+  "fuente": "Seguimiento del 9/10.\nMarta: revisamos el tablero; no se decidió nada.\nMarta: pendiente enviar el informe el 12/10.\n",
+  "respuesta": "Resumen\nSeguimiento del 9/10: se revisó el tablero.\n\nDecisiones\nNo hubo decisiones.\n\nPendientes\n- Enviar el informe el 12/10.\n",
+  "esperado": "aceptar",
+  "motivo": "decir que no hubo decisiones es una respuesta completa"
+}

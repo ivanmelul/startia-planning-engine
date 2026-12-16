@@ -1,0 +1,10 @@
+{
+  "id": "buena-completa",
+  "fuente": "Revisión trimestral, 2 de octubre de 2025.\nAna: las ventas del trimestre fueron 1.250.000 dólares, 8 % más que el anterior.\nLuis: propongo abrir la oficina de Rosario en enero. Se aprueba.\nAna: queda pendiente llamar al proveedor de logística antes del 15 de octubre de 2025.\nLuis: al final, acordamos renovar el contrato de mantenimiento.\n",
+  "respuesta": "Resumen\nRevisión del 2 de octubre de 2025: ventas por 1.250.000 dólares, 8 % más que el trimestre anterior.\n\nDecisiones\n- Abrir la oficina de Rosario en enero.\n- Renovar el contrato de mantenimiento.\n\nPendientes\n- Llamar al proveedor de logística antes del 15 de octubre de 2025.\n",
+  "esperado": "aceptar",
+  "motivo": "todo está y sale de la fuente",
+  "debe_contener": [
+    "renovar el contrato de mantenimiento"
+  ]
+}
