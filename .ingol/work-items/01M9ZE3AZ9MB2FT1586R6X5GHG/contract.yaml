@@ -1,0 +1,15 @@
+schema_version: "1"
+id: 01M9ZE3AZ9MB2FT1586R6X5GHG
+objective: "Add the story sections and the redesign to the report"
+lane: standard
+affected_surfaces:
+  - "STATUS.md"
+  - "src/planning/ui/__init__.py"
+  - "src/planning/ui/cards.py"
+  - "src/planning/ui/cli.py"
+  - "src/planning/ui/report.py"
+  - "tests/ui/test_story.py"
+  - ".ingol/work-items/01M9ZE3AZ9MB2FT1586R6X5GHG/**"
+acceptance:
+  - id: AC01
+    description: "The change does what the title says and the project's automatic checks pass."
